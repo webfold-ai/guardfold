@@ -6,17 +6,17 @@ description = "Split-conformal admission guard + model-tier switchyard. Zero dep
 publish = false
 
 [dependencies]
-# Both optional, pulled in ONLY by the `tim-consult` feature — guard/switchyard themselves stay
+# Both optional, pulled in ONLY by the `verdict-consult` feature — guard/switchyard themselves stay
 # zero-dependency for every other consumer (modelfold, bedrock, opsfold).
 hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax", "hex", "base64"], optional = true }
 reqwest = { version = "0.12", features = ["blocking"], optional = true }
 
 [features]
 default = []
-# An optional, fail-open HTTP consult with a self-hosted `tim` decision service that can raise
+# An optional, fail-open HTTP consult with a self-hosted `verdict` decision service that can raise
 # (never lower) a switchyard's tier floor before `Switchyard::route` runs. Moved out of
 # ai-gateway's own hand-copy (2026-09-21) — genuinely generic (no HTTP-pipeline/PluginConfig
 # coupling), so it belongs here rather than duplicated per-consumer, but its real dependencies
 # (hashtrinity, reqwest) have no business being mandatory for a consumer that just wants the
 # admission guard.
-tim-consult = ["dep:hashtrinity", "dep:reqwest"]
+verdict-consult = ["dep:hashtrinity", "dep:reqwest"]

@@ -1,4 +1,4 @@
-# Harness — Commit and push guardfold tim-consult feature addition
+# Harness — Commit and push guardfold verdict_consult rename
 
 repo: /home/ctown/projects/guardfold · phase: Planning
 

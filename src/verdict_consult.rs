@@ -1,36 +1,36 @@
-//! An optional, fail-open HTTP consult with a self-hosted `tim` decision service that can raise
+//! An optional, fail-open HTTP consult with a self-hosted `verdict` decision service that can raise
 //! (never lower) a [`crate::switchyard`] tier floor before [`crate::switchyard::Switchyard::route`]
 //! runs. Extracted out of `ai-gateway`'s own hand-copy (2026-09-21) — genuinely generic, no
 //! HTTP-pipeline/config coupling, so any switchyard consumer can use it, not just ai-gateway.
 
 use hashtrinity::codec::syntax::{parse_surface, render_surface, Atom, Surface, SyntaxTerm};
 
-/// What the tim consult decided. Named for the routing action it implies, not for tim's own
+/// What the verdict consult decided. Named for the routing action it implies, not for verdict's own
 /// internal verdict names — `Serve` means "no floor raise", `Flagged`/`Deopt` each raise the
 /// floor by one step.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TimGate {
+pub enum VerdictGate {
     Serve,
     Flagged,
     Deopt,
 }
 
-/// The raw response from a tim `/decide` call: `{"verdict": "serve" | "flagged" | "deopt"}`.
+/// The raw response from a verdict `/decide` call: `{"verdict": "serve" | "flagged" | "deopt"}`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TimVerdict {
+pub struct VerdictResponse {
     pub verdict: String,
 }
 
-/// Consult a self-hosted tim decision service at `url` about `text`.
+/// Consult a self-hosted verdict decision service at `url` about `text`.
 ///
 /// Fails open by design: any failure at any stage — network error, non-200, a response that
 /// doesn't parse, a `Bu` term missing the `verdict` key — returns `None`, exactly the same as no
-/// URL being configured. A tim outage must never turn into a routing outage; it only means the
+/// URL being configured. A verdict outage must never turn into a routing outage; it only means the
 /// floor-raising signal is unavailable for this request, not that requests stop being served.
 /// Request/response bodies use hashtrinity's `codec::syntax` (`SyntaxTerm`/`Surface::Json`), not
 /// serde_json, per this workspace's own convention.
 #[must_use]
-pub fn tim_consult(url: &str, text: &str) -> Option<TimVerdict> {
+pub fn verdict_consult(url: &str, text: &str) -> Option<VerdictResponse> {
     let request_term = SyntaxTerm::Bu(vec![(
         "text".to_string(),
         SyntaxTerm::B(Atom::Str(text.to_string())),
@@ -60,21 +60,21 @@ pub fn tim_consult(url: &str, text: &str) -> Option<TimVerdict> {
             return None;
         }
         match value {
-            SyntaxTerm::B(Atom::Str(s)) => Some(TimVerdict { verdict: s }),
+            SyntaxTerm::B(Atom::Str(s)) => Some(VerdictResponse { verdict: s }),
             _ => None,
         }
     })
 }
 
-/// Map a raw [`TimVerdict`] to the three-way routing action. An unrecognized verdict string is
+/// Map a raw [`VerdictResponse`] to the three-way routing action. An unrecognized verdict string is
 /// treated as `Deopt` — the fail-safe direction: an unparseable or unexpected signal must never
 /// be silently treated as "serve".
 #[must_use]
-pub fn tim_gate_of(verdict: &TimVerdict) -> TimGate {
+pub fn verdict_gate_of(verdict: &VerdictResponse) -> VerdictGate {
     match verdict.verdict.as_str() {
-        "serve" => TimGate::Serve,
-        "flagged" => TimGate::Flagged,
-        _ => TimGate::Deopt,
+        "serve" => VerdictGate::Serve,
+        "flagged" => VerdictGate::Flagged,
+        _ => VerdictGate::Deopt,
     }
 }
 
@@ -83,31 +83,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn tim_gate_of_maps_known_verdicts() {
+    fn verdict_gate_of_maps_known_verdicts() {
         assert_eq!(
-            tim_gate_of(&TimVerdict { verdict: "serve".into() }),
-            TimGate::Serve
+            verdict_gate_of(&VerdictResponse { verdict: "serve".into() }),
+            VerdictGate::Serve
         );
         assert_eq!(
-            tim_gate_of(&TimVerdict { verdict: "flagged".into() }),
-            TimGate::Flagged
+            verdict_gate_of(&VerdictResponse { verdict: "flagged".into() }),
+            VerdictGate::Flagged
         );
         assert_eq!(
-            tim_gate_of(&TimVerdict { verdict: "deopt".into() }),
-            TimGate::Deopt
-        );
-    }
-
-    #[test]
-    fn tim_gate_of_fails_safe_on_unknown_verdict() {
-        assert_eq!(
-            tim_gate_of(&TimVerdict { verdict: "quantum-maybe".into() }),
-            TimGate::Deopt
+            verdict_gate_of(&VerdictResponse { verdict: "deopt".into() }),
+            VerdictGate::Deopt
         );
     }
 
     #[test]
-    fn tim_consult_returns_none_when_unreachable() {
-        assert!(tim_consult("http://127.0.0.1:1", "anything").is_none());
+    fn verdict_gate_of_fails_safe_on_unknown_verdict() {
+        assert_eq!(
+            verdict_gate_of(&VerdictResponse { verdict: "quantum-maybe".into() }),
+            VerdictGate::Deopt
+        );
+    }
+
+    #[test]
+    fn verdict_consult_returns_none_when_unreachable() {
+        assert!(verdict_consult("http://127.0.0.1:1", "anything").is_none());
     }
 }
