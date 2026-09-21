@@ -1,0 +1,8 @@
+[package]
+name = "guardfold"
+version = "0.1.0"
+edition = "2021"
+description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by design."
+publish = false
+
+[dependencies]
