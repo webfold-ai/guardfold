@@ -12,3 +12,5 @@
 
 pub mod guard;
 pub mod switchyard;
+#[cfg(feature = "tim-consult")]
+pub mod tim_consult;

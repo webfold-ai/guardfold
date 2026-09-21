@@ -1,5 +1,5 @@
 {
-  "task": "Commit and push guardfold to a new GitHub repo under Ptyktos org",
+  "task": "Commit and push guardfold tim-consult feature addition",
   "repo_root": "/home/ctown/projects/guardfold",
   "created_by": "syndesi harness",
   "phase": "Planning",
@@ -186,8 +186,8 @@
       "blocking": true
     }
   ],
-  "created_unix": 1789969377,
-  "task_hash": "dc5cba5a7f629cf0",
+  "created_unix": 1789977852,
+  "task_hash": "05cd65359025a554",
   "sources": [
     {
       "path": "/home/ctown/.config/opencode/AGENTS.md",

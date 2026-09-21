@@ -1,4 +1,4 @@
-# Harness — Commit and push guardfold to a new GitHub repo under Ptyktos org
+# Harness — Commit and push guardfold tim-consult feature addition
 
 repo: /home/ctown/projects/guardfold · phase: Planning
 
