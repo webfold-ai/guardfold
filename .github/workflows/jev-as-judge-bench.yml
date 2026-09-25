@@ -1,0 +1,114 @@
+# CI gate for `guardfold/benches/jev-as-judge/`. Drift-pin regression
+# check against the latest committed `report.json`. Triggered manually
+# (workflow_dispatch) and on changes to the bench's Rust source.
+#
+# Capture step: workflow_dispatch-only, gated on env vars. The
+# bench itself runs without network (the Laya/Jev/competitor captures
+# happen out-of-band and live in `benches/jev-as-judge/splits/<name>/`):
+#
+#   CAPTURE_LAYA=1 (and any HF token in HF_TOKEN if a re-capture is
+#                     wanted — otherwise the committed captures are used
+#                     as-is).
+#   CAPTURE_JEV=1 plus TYPESAFE_API_KEY to re-capture Jev (or fall
+#                     back to paper-published numbers when the key is
+#                     unset, see capture_jev.py).
+#   CAPTURE_COMPETITOR=1 plus COMPETITOR_NAME / COMPETITOR_BASE_URL /
+#   COMPETITOR_MODEL / COMPETITOR_API_KEY to re-capture a fresh
+#                     competitor baseline.
+name: jev-as-judge-bench
+on:
+  push:
+    paths:
+      - 'benches/jev-as-judge/**'
+      - 'src/**'
+      - '.github/workflows/jev-as-judge-bench.yml'
+      - '.github/workflows/scripts/**'
+  workflow_dispatch:
+    inputs:
+      capture_laya:
+        description: 'Re-capture Laya outputs (requires CAPTURE_LAYA=1 env on a runner with HF_TOKEN)'
+        required: false
+        default: 'false'
+      capture_jev:
+        description: 'Re-capture Jev outputs (requires CAPTURE_JEV=1 + TYPESAFE_API_KEY env on a runner with TypeSafe API access)'
+        required: false
+        default: 'false'
+      capture_competitor:
+        description: 'Re-capture one competitor (requires COMPETITOR_* env on a runner with API access)'
+        required: false
+        default: 'false'
+      drift_tolerance_pp:
+        description: 'Per-class F1 regression threshold (percentage points)'
+        required: false
+        default: '5.0'
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: evals/jev-as-judge/target -> target
+      - name: Build bench
+        run: |
+          cd benches/jev-as-judge
+          cargo build --release --bin jev-as-judge-bench
+      - name: Unit tests
+        run: |
+          cd benches/jev-as-judge
+          cargo test --release --bin jev-as-judge-bench
+      - name: Optional — Re-capture Laya outputs
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_laya == 'true' }}
+        env:
+          CAPTURE_LAYA: '1'
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          cd benches/jev-as-judge
+          pip install --break-system-packages --quiet /tmp/laya 2>/dev/null || \
+            (cd /tmp && git clone --depth 1 https://github.com/NandhaKishorM/laya && \
+             pip install --break-system-packages --quiet -e laya)
+          bash ../../.github/workflows/scripts/capture_all.sh
+      - name: Optional — Re-capture Jev outputs
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_jev == 'true' }}
+        env:
+          CAPTURE_JEV: '1'
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+        run: |
+          cd benches/jev-as-judge
+          bash ../../.github/workflows/scripts/capture_all.sh
+      - name: Optional — Re-capture competitor outputs
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_competitor == 'true' }}
+        env:
+          CAPTURE_COMPETITOR: '1'
+          COMPETITOR_BASE_URL: ${{ secrets.COMPETITOR_BASE_URL }}
+          COMPETITOR_MODEL: ${{ secrets.COMPETITOR_MODEL }}
+          COMPETITOR_API_KEY: ${{ secrets.COMPETITOR_API_KEY }}
+          COMPETITOR_NAME: ${{ secrets.COMPETITOR_NAME }}
+        run: |
+          cd benches/jev-as-judge
+          bash ../../.github/workflows/scripts/capture_all.sh
+      - name: Run full bench (drift-detected against committed baseline)
+        env:
+          JEV_DRIFT_TOLERANCE_PP: ${{ inputs.drift_tolerance_pp }}
+        run: |
+          cd benches/jev-as-judge
+          JEV_BENCH_DIR=$PWD \
+            ./target/release/jev-as-judge-bench --backend=both \
+              --baseline report.json \
+              --drift-tolerance "${JEV_DRIFT_TOLERANCE_PP:-5.0}"
+      - name: Pin new baseline (only on success)
+        if: success()
+        run: |
+          cd benches/jev-as-judge
+          cp report.json .bench_baseline.json
+          if ! git diff --quiet .bench_baseline.json 2>/dev/null; then
+            git add .bench_baseline.json
+            git -c user.name="jev-as-judge-bot" -c user.email="bot@local" \
+                commit -m "bench: pin baseline snapshot" --no-verify
+            git push origin HEAD:main || true
+          fi
