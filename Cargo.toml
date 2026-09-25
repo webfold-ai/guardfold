@@ -1,14 +1,35 @@
-[package]
-name = "guardfold"
+[workspace]
+resolver = "2"
+members = [".", "benches/jev-as-judge"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2021"
-description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by default."
+license = "MIT"
 publish = false
+
+[workspace.dependencies]
+# The bench uses hashtrinity + modelfold as the substrate.
+hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax"] }
+
+# ---------------------------------------------------------------------------
+# The library crate — split-conformal admission guard + model-tier switchyard.
+# Zero external dependencies by default. The `verdict-consult` opt-in feature
+# pulls in hashtrinity + reqwest for the ai-gateway-style external consult; the
+# guard and switchyard themselves stay dep-free.
+# ---------------------------------------------------------------------------
+[package]
+name = "guardfold"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by default."
 
 [dependencies]
 # Both optional, pulled in ONLY by the `verdict-consult` feature — guard/switchyard themselves stay
 # zero-dependency for every other consumer (modelfold, bedrock, opsfold).
-hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax", "hex", "base64"], optional = true }
+hashtrinity = { workspace = true, optional = true }
 reqwest = { version = "0.12", features = ["blocking"], optional = true }
 
 [features]

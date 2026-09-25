@@ -1,0 +1,39 @@
+[package]
+name = "jev-as-judge-bench"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+description = "JEV-as-a-Judge reproducibility bench (Li/Miao/Krishnan/Padman, arXiv:2609.26550). Lives at guardfold/benches/jev-as-judge/ as a workspace member of the guardfold repo (the substrate under test). Runs three classes of deciders on the same four synthetic splits: modelfold::auto::AutoUnit (closed-form GBM), guardfold::Guard directly (no GBM — the actual guard), and a live Laya capture (plus a documented publish-only fallback for TypeSafe Jev when TYPESAFE_API_KEY isn't set)."
+
+# No `[workspace]` here: we're a member of the parent `guardfold`
+# workspace. The bench is intentionally minimal — a path-dep on
+# `guardfold` is enough; cargo's resolver already pulls modelfold when
+# needed via the workspace edges.
+#
+# Flat layout: `main.rs` is the binary entry; `run_eval.rs`, `cascade.rs`,
+# `swot.rs`, `laya_backend.rs`, `guardfold_backend.rs` are sibling modules
+# pulled in via `#[path = ...]`. Source NOT under `src/` to keep the
+# deliverable shape pinned by the original task.
+
+[[bin]]
+name = "jev-as-judge-bench"
+path = "main.rs"
+
+[dependencies]
+# Substrate (AutoUnit) — read-only on it.
+modelfold = { path = "../../../modelfold" }
+
+# The actual substrate under test (the user's "our thing is actually
+# guardfold"). Same crate the workspace's library member exports.
+guardfold = { path = "../.." }
+
+# hashtrinity: only JSON parsing + rendering dependency. No serde_json.
+# Direct git ref because cargo's workspace inheritance emits
+# "workspace.dependencies was not defined" on this particular member
+# structure (the guardfold library uses optional hashtrinity which
+# apparently shadows the inheritance in the resolver). Inlining keeps
+# the bench honest about its dep without forcing the whole workspace
+# to be reshaped.
+hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax"] }
