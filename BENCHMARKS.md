@@ -118,3 +118,18 @@ not a wrapper buried inside a larger framework.
 `conduit` / `telos` / `sangdb` (the ontology) all already call into
 `guardfold` directly from their own paths. The bench is the
 standalone comparability story for the substrate they all share.
+
+## License
+
+`FSL-1.1-ALv2` (Functional Source License, Version 1.1, ALv2 Future
+License) — the same license in use across the Ptyktos ecosystem
+(`sangsec`, `webfold`, `bedrock-fix`, `ptyktos-qa`, `glossa`,
+`apeiron`). Permits non-production use today; converts to Apache
+License 2.0 automatically on 2030-01-01. See `LICENSE` at the
+repo root.
+
+The `publish = false` flag in `Cargo.toml` is the actual gate on
+public availability — it's a one-line flip plus `cargo publish`
+once the Ptyktos governance call to take `guardfold` public is made.
+At that point the bench is `cargo install jev-as-judge-bench`
+without any other code change.
