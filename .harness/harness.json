@@ -1,6 +1,6 @@
 {
-  "task": "port sentryfold's PII-detection consult into guardfold as a pii-consult feature, mirroring verdict_consult",
-  "repo_root": "/home/ctown/projects/.agent-work/scratch/claude-1000/-home-ctown-projects/7061523c-4401-425a-aac9-af39eb49ae49/scratchpad/guardfold-merge",
+  "task": "Commit and push guardfold verdict_consult rename",
+  "repo_root": "/home/ctown/projects/guardfold",
   "created_by": "syndesi harness",
   "phase": "Planning",
   "constraints": [
@@ -186,8 +186,8 @@
       "blocking": true
     }
   ],
-  "created_unix": 1790398040,
-  "task_hash": "ed203d77af63b265",
+  "created_unix": 1789979600,
+  "task_hash": "9a1e16b0a12be697",
   "sources": [
     {
       "path": "/home/ctown/.config/opencode/AGENTS.md",

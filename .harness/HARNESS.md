@@ -1,6 +1,6 @@
-# Harness — port sentryfold's PII-detection consult into guardfold as a pii-consult feature, mirroring verdict_consult
+# Harness — Commit and push guardfold verdict_consult rename
 
-repo: /home/ctown/projects/.agent-work/scratch/claude-1000/-home-ctown-projects/7061523c-4401-425a-aac9-af39eb49ae49/scratchpad/guardfold-merge · phase: Planning
+repo: /home/ctown/projects/guardfold · phase: Planning
 
 status: **FRESH**
 
