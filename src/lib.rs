@@ -14,3 +14,5 @@ pub mod guard;
 pub mod switchyard;
 #[cfg(feature = "verdict-consult")]
 pub mod verdict_consult;
+#[cfg(feature = "pii-consult")]
+pub mod pii_consult;

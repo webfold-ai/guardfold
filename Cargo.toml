@@ -41,3 +41,8 @@ default = []
 # (hashtrinity, reqwest) have no business being mandatory for a consumer that just wants the
 # admission guard.
 verdict-consult = ["dep:hashtrinity", "dep:reqwest"]
+# Same shape as `verdict-consult`: an optional, fail-open HTTP consult, this time with a
+# self-hosted `pii-svc` (github.com/sanguinehost/pii-svc) instead of `verdict`. Ported from
+# `Ptyktos/sentryfold`'s `pii_consult` module — see that module's own doc for why HTTP and not a
+# Cargo dependency on `pii-core`.
+pii-consult = ["dep:hashtrinity", "dep:reqwest"]
