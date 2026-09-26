@@ -1,0 +1,21 @@
+# Bench CODEOWNERS — overrides the parent `guardfold/.github/CODEOWNERS`
+# for files under this directory.
+#
+# Default: inherit parent review. The bench has its own owner group
+# because the bench-side surface is owned by a different team
+# than the library-side surface.
+
+# Bench member
+/                                       @ptyktos/bench-maintainers
+/src/                                    @ptyktos/bench-maintainers
+/scripts/                                @ptyktos/bench-maintainers
+/splits/                                 @ptyktos/bench-maintainers
+/README.md                               @ptyktos/bench-maintainers
+/CHANGELOG.md                            @ptyktos/bench-maintainers
+/CONTRIBUTING.md                         @ptyktos/bench-maintainers
+/SECURITY.md                             @ptyktos/security
+/LICENSE                                 @ptyktos/legal
+
+# Captures and infrastructure
+/.github/                                @ptyktos/devops
+/.github/workflows/                      @ptyktos/devops

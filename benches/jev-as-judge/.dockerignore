@@ -1,0 +1,36 @@
+# Bench-member-specific dockerignore. Mirrors the parent
+# guardfold/.dockerignore but with paths relative to this dir.
+
+# Build artefacts
+target/
+Cargo.lock
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Captured per-test data — regenerated on demand
+cases.ndjson
+alpha_sweep.json
+pareto.json
+pareto.md
+drift.md
+laya_vs_autounit.md
+guardfold_direct.md
+swot.md
+splits/*/laya_outputs.jsonl
+splits/*/laya_summary.json
+splits/*/jev_outputs.jsonl
+splits/*/jev_summary.json
+
+# Python-side
+__pycache__/
+*.pyc
+.venv/
+
+# Git noise
+.git/
+.github/
+
+# Documentation build outputs
+docs/build/
