@@ -1,0 +1,30 @@
+# CODEOWNERS — Ptyktos convention: each subdirectory declares its
+# maintainers. New files in a directory require review from a listed
+# owner before merge. The `@ptyktos/guardfold-maintainers` group is
+# the canonical owner; treat that team as the global review body
+# for this repo.
+
+# Default: no owner (so unrelated drive-by PRs are not auto-requested).
+# Specific overrides below.
+
+# Library crate
+/src/         @ptyktos/guardfold-maintainers
+/src/guard.rs @ptyktos/guardfold-maintainers
+/src/switchyard.rs @ptyktos/guardfold-maintainers
+/src/verdict_consult.rs @ptyktos/guardfold-maintainers
+
+# Bench member
+/benches/jev-as-judge/            @ptyktos/bench-maintainers
+/benches/jev-as-judge/src/        @ptyktos/bench-maintainers
+/benches/jev-as-judge/scripts/    @ptyktos/bench-maintainers
+/benches/jev-as-judge/splits/     @ptyktos/bench-maintainers
+
+# Release + security + governance
+/SECURITY.md   @ptyktos/security
+/LICENSE       @ptyktos/legal
+/CHANGELOG.md  @ptyktos/guardfold-maintainers
+
+# CI
+/.github/                       @ptyktos/devops
+/.github/workflows/             @ptyktos/devops
+/.github/workflows/scripts/      @ptyktos/devops

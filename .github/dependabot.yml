@@ -1,0 +1,62 @@
+# Dependabot configuration for the Ptyktos Rust projects. Runs alongside
+# the Ptyktos-wide `caretaker` (https://github.com/Ptyktos/caretaker) —
+# the latter is the canonical policy-driven maintenance control plane;
+# this dependabot is the fast-feedback layer that opens PRs on every
+# weekly cadence.
+
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "06:00"
+      timezone: "UTC"
+    # Ptyktos uses caretakers to manage PRs across the org. Limit
+    # dependabot to bugfix + minor updates; caretakers handle major.
+    allow:
+      - dependency-type: "direct"
+        update-type: "version-update:semver-patch"
+      - dependency-type: "direct"
+        update-type: "version-update:semver-minor"
+    # Dependabot opens PRs; caretakers merge them after CI green.
+    labels:
+      - "dependencies"
+      - "caretaker-pending"
+    commit-message:
+      prefix: "deps"
+    # Only touch this repo's own path-deps. Cross-repo dependabot
+    # updates don't apply (no `monorepo: true`).
+    open-pull-requests-limit: 5
+    # Suppress updates that would push above 5pp drift on the
+    # jev-as-judge bench — caretakers handle those.
+    ignore:
+      - dependency-name: "hashtrinity"
+        # The bench pins a specific commit; rolling hashtrinity invalidates
+        # the captured Laya outputs. Update via `caretaker` only.
+      - dependency-name: "modelfold"
+        # Cross-repo monorepo dep; the bench pins a specific commit.
+    # Limit to the bench member's dep tree.
+    groups:
+      rust-production:
+        dependency-type: "production"
+        patterns:
+          - "*"
+      rust-development:
+        dependency-type: "development"
+        patterns:
+          - "*"
+    # Reduce noise: only open a PR if the change is a meaningful bump.
+    versioning-strategy: "increase-if-necessary"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+    labels:
+      - "ci"
+      - "caretaker-pending"
+    commit-message:
+      prefix: "ci"
