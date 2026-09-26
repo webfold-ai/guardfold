@@ -10,7 +10,7 @@ publish = false
 
 [workspace.dependencies]
 # The bench uses hashtrinity + modelfold as the substrate.
-hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax"] }
+hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax", "hex", "base64"] }
 
 # ---------------------------------------------------------------------------
 # The library crate — split-conformal admission guard + model-tier switchyard.
@@ -41,3 +41,16 @@ default = []
 # (hashtrinity, reqwest) have no business being mandatory for a consumer that just wants the
 # admission guard.
 verdict-consult = ["dep:hashtrinity", "dep:reqwest"]
+
+# Used by the `wasm_guard` example (cdylib Wasm build target for
+# Spin / Fermyon / any `wasm32-wasip1` host). Only pulls hashtrinity
+# for the JSON-codec input parsing — no reqwest, no glibc.
+#
+# Build:  cargo build --release --target wasm32-wasip1 --example wasm_guard --features wasm
+# Output: target/wasm32-wasip1/release/examples/wasm_guard.wasm
+wasm = ["dep:hashtrinity"]
+
+[[example]]
+name = "wasm_guard"
+crate-type = ["cdylib"]
+required-features = ["wasm"]

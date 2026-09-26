@@ -1,0 +1,68 @@
+# spin.toml — Ptyktos guardfold Spin component.
+#
+# `guard-as-a-service` via Spin (https://spin.fermyon.com). The Wasm
+# primitive is the `guardfold::Guard::calibrate` cdylib, built by
+# `cargo build --target wasm32-wasip1 --example wasm_guard --features wasm`.
+# This Spin component loads the cdylib, calibrates a guard from
+# the witness list on each `POST /calibrate`, and answers `POST /admit`
+# against the calibrated threshold.
+#
+# The example is OPTIONAL — guardfold/Cargo.toml does not depend on
+# spin-sdk. To use it:
+#
+#   1. cargo build --release --target wasm32-wasip1 \
+#        --example wasm_guard --features wasm
+#   2. spin build
+#   3. spin up
+#   4. curl -X POST http://localhost:3000/calibrate \
+#        -H 'content-type: application/json' \
+#        -d '{"witnesses": [{"text": "..."}, ...], "alpha_milli": 100}'
+#   5. curl -X POST http://localhost:3000/admit \
+#        -H 'content-type: application/json' \
+#        -d '{"guard_threshold": 0.5, "text": "candidate"}'
+#
+# Ptyktos convention: all components are FSL-1.1-ALv2 (see /LICENSE).
+
+spin_version = "1.5.0"
+
+[application]
+name = "guard-as-a-service"
+version = "0.1.0"
+authors = ["Ptyktos <security@ptyktos.com>"]
+description = "Ptyktos guardfold::Guard as a service, via Wasm32-wasip1 on Spin."
+
+[[trigger.http]]
+route = "/calibrate"
+component = "calibrate"
+
+[component.calibrate]
+source = "target/wasm32-wasip1/release/wasm_guard.wasm"
+allow_net = false
+key_value_stores = ["guard_store"]
+
+[trigger.http.calibrate.metadata]
+method = "POST"
+description = "Calibrate a guard from a list of witness texts. Returns the guard_threshold."
+
+[[trigger.http]]
+route = "/admit"
+component = "admit"
+
+[component.admit]
+source = "target/wasm32-wasip1/release/wasm_guard.wasm"
+allow_net = false
+key_value_stores = ["guard_store"]
+
+[trigger.http.admit.metadata]
+method = "POST"
+description = "Admit-or-reject a candidate text against the calibrated guard."
+
+[component.calibrate.variables]
+alpha_milli = "100"
+
+# The guard's state is a single value per process (the threshold +
+# alpha). We persist it via the key_value_store so consecutive
+# requests hit the same calibration. The key is the witness-set
+# hash; the value is the threshold.
+[component.admit.variables]
+alpha_milli = "100"
