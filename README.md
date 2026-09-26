@@ -97,6 +97,23 @@ cargo build --release
 cargo test --release
 ```
 
+## Build Docker image
+
+Ptyktos convention is **alpine** (rust:1.96-alpine builder,
+alpine:3.20 runtime, ~12MB final image). The build context needs
+a named `modelfold` for the bench's path-dep:
+
+```bash
+docker buildx build \
+    --build-context modelfold=/path/to/modelfold \
+    -t guardfold-bench:latest .
+```
+
+See [`BUILD.md`](./BUILD.md) for the Ptyktos-internal gitlab auth
+workaround (the bench's `hashtrinity` dep is at
+`https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git`; the
+public `rust:alpine` image does not carry the credentials).
+
 CI is at `.github/workflows/jev-as-judge-bench.yml` and pins a
 `report.json` baseline on every green run. Drift tolerance is
 `5pp` per-class F1 by default; `--drift-tolerance F` overrides.

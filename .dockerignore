@@ -1,6 +1,10 @@
 # Build artifacts
 **/target/
-**/Cargo.lock
+
+# Cargo.lock is NOT in this list — the Dockerfile copies it on
+# purpose (the dep tree has to be pre-cached before touching source).
+# If the bench ever starts vendoring its own cargo lock, change
+# this and pin the lockfile.
 
 # Editor / IDE
 .vscode/
