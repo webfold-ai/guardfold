@@ -23,7 +23,7 @@ path = "main.rs"
 
 [dependencies]
 # Substrate (AutoUnit) — read-only on it.
-modelfold = { path = "../../../modelfold" }
+modelfold = { git = "https://github.com/Ptyktos/modelfold" }
 
 # The actual substrate under test (the user's "our thing is actually
 # guardfold"). Same crate the workspace's library member exports.
@@ -36,4 +36,4 @@ guardfold = { path = "../.." }
 # apparently shadows the inheritance in the resolver). Inlining keeps
 # the bench honest about its dep without forcing the whole workspace
 # to be reshaped.
-hashtrinity = { git = "https://gitlab.tas.twn.network/twn/ptyktos/hashtrinity.git", branch = "main", default-features = false, features = ["codec", "syntax"] }
+hashtrinity = { git = "https://github.com/Ptyktos/hashtrinity", rev = "2c36b995c82c073c71df7c28b14c62665d62cbf0", default-features = false, features = ["codec", "syntax"] }
