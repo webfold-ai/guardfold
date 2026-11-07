@@ -4,7 +4,7 @@ All notable changes to `guardfold` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
-under the [FSL-1.1-ALv2](./LICENSE) license.
+under the [Apache-2.0](./LICENSE) license.
 
 ## [Unreleased]
 

@@ -84,5 +84,5 @@ ENV PATH=/usr/local/bin:/usr/bin:/bin
 LABEL org.opencontainers.image.title="guardfold-bench" \
       org.opencontainers.image.description="guardfold::Guard + JEV-as-Judge comparability bench, multi-backend (AutoUnit, guardfold-direct, Laya, Jev publish-only)" \
       org.opencontainers.image.source="https://github.com/Ptyktos/guardfold" \
-      org.opencontainers.image.licenses="FSL-1.1-ALv2" \
+      org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.vendor="Ptyktos"
