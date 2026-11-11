@@ -1,8 +1,8 @@
 # Contributing to `guardfold`
 
 `guardfold` is the Ptyktos substrate for split-conformal admission
-guard + model-tier switchyard. The project is dual-licensed under
-[FSL-1.1-ALv2](./LICENSE) (the Ptyktos standard). Contributions
+guard + model-tier switchyard. The project is licensed under
+[Apache-2.0](./LICENSE) (the Ptyktos standard). Contributions
 follow the same rules as the rest of the Ptyktos ecosystem.
 
 ## Code of conduct
@@ -79,9 +79,7 @@ Tagged on `main` by maintainers:
 ## License
 
 By contributing, you agree your contributions are licensed under the
-same [FSL-1.1-ALv2](./LICENSE) terms as the rest of the project.
-The Future License clause converts contributions to Apache 2.0 on
-2030-01-01 alongside the rest of the codebase.
+same [Apache-2.0](./LICENSE) terms as the rest of the project.
 
 ## Codeowners
 

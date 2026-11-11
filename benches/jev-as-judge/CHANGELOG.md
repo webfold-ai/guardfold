@@ -6,7 +6,7 @@ at [`/CHANGELOG.md`](../../CHANGELOG.md); this one focuses on the
 bench surface (artefact files, capture scripts, run flags, reports).
 
 The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-under [FSL-1.1-ALv2](../../LICENSE).
+under [Apache-2.0](../../LICENSE).
 
 ## [Unreleased]
 

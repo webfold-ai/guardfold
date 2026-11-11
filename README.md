@@ -10,9 +10,7 @@ without pulling in 900+ files of `modelfold`. This crate is the
 deduplicated, dependency-clean extraction (the four consumers now
 re-export `guardfold` instead of drifting apart).
 
-License: [FSL-1.1-ALv2](./LICENSE) (Functional Source License,
-Version 1.1, ALv2 Future License). Converts to Apache 2.0 on
-2030-01-01. The same license is in use across the Ptyktos
+License: [Apache-2.0](./LICENSE). The same license is in use across the Ptyktos
 ecosystem: `sangsec`, `webfold`, `bedrock-fix`, `ptyktos-qa`,
 `glossa`, `apeiron`.
 
@@ -107,6 +105,6 @@ auditable.
 
 ## License
 
-[FSL-1.1-ALv2](./LICENSE). The standard Ptyktos license. See
+[Apache-2.0](./LICENSE). The standard Ptyktos license. See
 [`SECURITY.md`](./SECURITY.md) for the security policy and
 [`CONTRIBUTING.md`](./CONTRIBUTING.md) for contribution rules.
