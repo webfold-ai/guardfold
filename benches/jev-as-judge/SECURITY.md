@@ -52,4 +52,4 @@ alias if it's not yet public).
 
 ## License
 
-[FSL-1.1-ALv2](../../LICENSE). Same as the parent project.
+[Apache-2.0](../../LICENSE). Same as the parent project.

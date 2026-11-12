@@ -2,7 +2,7 @@
 name = "jev-as-judge-bench"
 version = "0.1.0"
 edition = "2021"
-license = "FSL-1.1-ALv2"
+license = "Apache-2.0"
 publish = false
 
 description = "JEV-as-a-Judge reproducibility bench (Li/Miao/Krishnan/Padman, arXiv:2609.26550). Lives at guardfold/benches/jev-as-judge/ as a workspace member of the guardfold repo (the substrate under test). Runs three classes of deciders on the same four synthetic splits: modelfold::auto::AutoUnit (closed-form GBM), guardfold::Guard directly (no GBM — the actual guard), and a live Laya capture (plus a documented publish-only fallback for TypeSafe Jev when TYPESAFE_API_KEY isn't set)."

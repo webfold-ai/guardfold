@@ -4,7 +4,7 @@ All notable changes to `guardfold` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
-under the [FSL-1.1-ALv2](./LICENSE) license.
+under the [Apache-2.0](./LICENSE) license.
 
 ## [Unreleased]
 
@@ -29,6 +29,7 @@ under the [FSL-1.1-ALv2](./LICENSE) license.
   zero-deps.
 
 ### Changed
+- **License** — relicensed from `FSL-1.1-ALv2` to `Apache-2.0` on 2026-11-11 (`LICENSE` replaced with the Apache License 2.0 text).
 - **License** — `MIT` → `FSL-1.1-ALv2` (Functional Source License,
   Version 1.1, ALv2 Future License). The `LICENSE` file is the standard
   Ptyktos text; the conversion date is 2030-01-01.
