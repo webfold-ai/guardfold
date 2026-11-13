@@ -22,7 +22,7 @@ family — against each of the following backends:
 
 | Backend | Source | What it runs |
 |---|---|---|
-| `modelfold::auto::AutoUnit` | `modelfold/src/auto/` | closed-form multiclass GBM over hashtrinity-parsed JEV-bench text inputs; the multi-class softmax softmax calibrated by `guardfold::Guard::calibrate` |
+| `modelfold::auto::AutoUnit` | `modelfold/src/auto/` | closed-form multiclass GBM over wirefold-parsed JEV-bench text inputs; the multi-class softmax softmax calibrated by `guardfold::Guard::calibrate` |
 | `guardfold::Guard::calibrate` (direct) | `guardfold/src/guard.rs` | split-conformal Jaccard-distance guard on a 1-NN over the witness sketches (no GBM; this is the actual guard under test) |
 | `NandhaKishorM/laya` (HuggingFace EN checkpoint) | one-shot Python capture at `benches/jev-as-judge/scripts/capture_laya.py` | Laya's `Router.predict` answering typed `choice` questions per case |
 | `TypeSafe/Jev` (when `TYPESAFE_API_KEY` is set) | one-shot Python capture at `benches/jev-as-judge/scripts/capture_jev.py` via `jev-clone`'s `backends.jev.JevBackend` | the actual Jev HTTP API endpoint at `https://api.typesafe.ai/v1/systemone` (publish-only fallback when the key is missing) |

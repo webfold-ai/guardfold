@@ -21,8 +21,8 @@ use std::fs;
 use std::path::Path;
 
 use guardfold::guard::{fnv1a32, Guard, Sketch};
-use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
-use hashtrinity::codec::{parse_surface, render_surface, Surface};
+use wirefold::codec::syntax::{Atom, SyntaxTerm};
+use wirefold::codec::{parse_surface, render_surface, Surface};
 
 use crate::laya_backend::LayaCase;
 use crate::run_eval::{
@@ -267,7 +267,7 @@ fn jaccard_to(test_sketch: &Sketch, witness_text: &str) -> f64 {
     }
 }
 
-/// Read laya_outputs.jsonl — same hashtrinity-only parse, but the
+/// Read laya_outputs.jsonl — same wirefold-only parse, but the
 /// schema here is the one the laya capture already wrote. Used by the
 /// guardfold backend to know which test rows to score on its own
 /// substrate.

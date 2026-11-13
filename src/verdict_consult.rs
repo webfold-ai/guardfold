@@ -3,7 +3,7 @@
 //! runs. Extracted out of `ai-gateway`'s own hand-copy (2026-09-21) — genuinely generic, no
 //! HTTP-pipeline/config coupling, so any switchyard consumer can use it, not just ai-gateway.
 
-use hashtrinity::codec::syntax::{parse_surface, render_surface, Atom, Surface, SyntaxTerm};
+use wirefold::codec::syntax::{parse_surface, render_surface, Atom, Surface, SyntaxTerm};
 
 /// What the verdict consult decided. Named for the routing action it implies, not for verdict's own
 /// internal verdict names — `Serve` means "no floor raise", `Flagged`/`Deopt` each raise the
@@ -27,7 +27,7 @@ pub struct VerdictResponse {
 /// doesn't parse, a `Bu` term missing the `verdict` key — returns `None`, exactly the same as no
 /// URL being configured. A verdict outage must never turn into a routing outage; it only means the
 /// floor-raising signal is unavailable for this request, not that requests stop being served.
-/// Request/response bodies use hashtrinity's `codec::syntax` (`SyntaxTerm`/`Surface::Json`), not
+/// Request/response bodies use wirefold's `codec::syntax` (`SyntaxTerm`/`Surface::Json`), not
 /// serde_json, per this workspace's own convention.
 #[must_use]
 pub fn verdict_consult(url: &str, text: &str) -> Option<VerdictResponse> {

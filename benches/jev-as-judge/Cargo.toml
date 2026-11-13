@@ -29,11 +29,11 @@ modelfold = { git = "https://github.com/Ptyktos/modelfold" }
 # guardfold"). Same crate the workspace's library member exports.
 guardfold = { path = "../.." }
 
-# hashtrinity: only JSON parsing + rendering dependency. No serde_json.
+# wirefold: only JSON parsing + rendering dependency. No serde_json.
 # Direct git ref because cargo's workspace inheritance emits
 # "workspace.dependencies was not defined" on this particular member
-# structure (the guardfold library uses optional hashtrinity which
+# structure (the guardfold library uses optional wirefold which
 # apparently shadows the inheritance in the resolver). Inlining keeps
 # the bench honest about its dep without forcing the whole workspace
 # to be reshaped.
-hashtrinity = { git = "https://github.com/Ptyktos/hashtrinity", rev = "2c36b995c82c073c71df7c28b14c62665d62cbf0", default-features = false, features = ["codec", "syntax"] }
+wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "d8bbc576b66ad93d6a1ef6438d4183def00ba6ee", default-features = false, features = ["codec", "syntax"] }

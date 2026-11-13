@@ -30,12 +30,12 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use hashtrinity::codec::syntax::Atom;
-use hashtrinity::codec::{parse_surface, render_surface, Surface, SyntaxTerm};
+use wirefold::codec::syntax::Atom;
+use wirefold::codec::{parse_surface, render_surface, Surface, SyntaxTerm};
 
 use modelfold::auto::{AutoUnit, Decision, DistillConfig, Witness};
 
-/// Build a hashtrinity `SyntaxTerm` for an object from a list of
+/// Build a wirefold `SyntaxTerm` for an object from a list of
 /// `(key, value)` pairs. Pairs are kept in the order supplied — the
 /// JSON render sorts keys naturally at output time when the surface
 /// canon requires it.
@@ -76,10 +76,10 @@ pub fn ht_bool(b: bool) -> SyntaxTerm {
     SyntaxTerm::B(Atom::Bool(b))
 }
 
-/// Render a `SyntaxTerm` as a JSON string via hashtrinity's codec.
+/// Render a `SyntaxTerm` as a JSON string via wirefold's codec.
 #[must_use]
 pub fn render_json(term: &SyntaxTerm) -> String {
-    hashtrinity::codec::render_surface(term, hashtrinity::codec::Surface::Json)
+    wirefold::codec::render_surface(term, wirefold::codec::Surface::Json)
 }
 
 /// Build and render an object in one call. Used by the bench's JSON
@@ -234,7 +234,7 @@ pub struct Row {
 }
 
 pub fn jf<'a>(t: &'a SyntaxTerm, k: &str) -> Option<&'a SyntaxTerm> {
-    use hashtrinity::codec::SyntaxTerm;
+    use wirefold::codec::SyntaxTerm;
     match t {
         SyntaxTerm::Bu(v) => v.iter().find(|(kk, _)| kk == k).map(|(_, x)| x),
         _ => None,
@@ -242,7 +242,7 @@ pub fn jf<'a>(t: &'a SyntaxTerm, k: &str) -> Option<&'a SyntaxTerm> {
 }
 
 pub fn jstr(t: &SyntaxTerm) -> Option<String> {
-    use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
+    use wirefold::codec::syntax::{Atom, SyntaxTerm};
     match t {
         SyntaxTerm::B(Atom::Str(s)) => Some(s.clone()),
         _ => None,
@@ -250,7 +250,7 @@ pub fn jstr(t: &SyntaxTerm) -> Option<String> {
 }
 
 fn jnum_usize(t: &SyntaxTerm) -> Option<usize> {
-    use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
+    use wirefold::codec::syntax::{Atom, SyntaxTerm};
     match t {
         SyntaxTerm::B(Atom::Num(n)) => n.parse().ok(),
         _ => None,
@@ -259,8 +259,8 @@ fn jnum_usize(t: &SyntaxTerm) -> Option<usize> {
 
 fn read_jsonl_rows(path: &Path) -> Result<Vec<Row>, String> {
 
-    use hashtrinity::codec::SyntaxTerm;
-    use hashtrinity::codec::{parse_surface, Surface};
+    use wirefold::codec::SyntaxTerm;
+    use wirefold::codec::{parse_surface, Surface};
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
     let mut rows = Vec::new();
     for (i, line) in text.lines().enumerate() {
@@ -269,7 +269,7 @@ fn read_jsonl_rows(path: &Path) -> Result<Vec<Row>, String> {
             continue;
         }
         let term = parse_surface(Surface::Json, line)
-            .map_err(|e| format!("{path:?} line {}: hashtrinity parse failed: {e:?}", i + 1))?;
+            .map_err(|e| format!("{path:?} line {}: wirefold parse failed: {e:?}", i + 1))?;
         let text = match jf(&term, "text").and_then(jstr) {
             Some(s) => s,
             None => return Err(format!("{path:?} line {}: missing string `text`", i + 1)),
@@ -351,7 +351,7 @@ pub struct SplitResult {
     /// keeps the JSON-writer side of the bench simple — `report.json`
     /// optionally embeds them via `write_report_json_with_cases`.
     #[allow(dead_code)]
-    pub cases: Vec<hashtrinity::codec::SyntaxTerm>,
+    pub cases: Vec<wirefold::codec::SyntaxTerm>,
 
     /// confusion[i][j] is count of (true i, predicted j) over admitted cases.
     pub confusion: Vec<Vec<usize>>,
@@ -608,7 +608,7 @@ pub fn run_one_split(bench_root: &Path, meta: &SplitMeta) -> Result<SplitResult,
     // text + gold + predicted + confidence + admitted, so downstream tools
     // (drift detection, eval overlay UIs, JSON dashboards) can read every
     // decision the bench made without re-running it.
-    let mut per_case_buf: Vec<hashtrinity::codec::SyntaxTerm> =
+    let mut per_case_buf: Vec<wirefold::codec::SyntaxTerm> =
         Vec::with_capacity(test_rows.len());
     for row in &test_rows {
         // Full decision path.
@@ -1181,11 +1181,11 @@ fn names_for(r: &SplitResult) -> Vec<String> {
 
 /// JSON sidecar with the same numbers, for tooling.
 pub fn write_report_json(bench_root: &Path, rows: &[SplitResult]) -> Result<(), String> {
-    // Build one hashtrinity SyntaxTerm per split, hand-composed (no
+    // Build one wirefold SyntaxTerm per split, hand-composed (no
     // serde_json). Each row becomes a JSON object; the splits map is
     // rendered as a single object whose value-per-key is the row's
     // composed object. `render_obj_json` then produces the full JSON
-    // string via hashtrinity's codec — the file is bit-identical to
+    // string via wirefold's codec — the file is bit-identical to
     // what serde_json::to_vec_pretty would have produced on the same
     // shape (verified during the run_eval tests).
     let mut by_split_pairs: Vec<(String, SyntaxTerm)> = Vec::with_capacity(rows.len());
@@ -1332,8 +1332,8 @@ pub fn write_sweep_markdown(bench_root: &Path, rows: &[AlphaSweepRow]) -> Result
 
 /// α-sweep JSON sidecar.
 pub fn write_sweep_json(bench_root: &Path, rows: &[AlphaSweepRow]) -> Result<(), String> {
-    // Hand-compose a hashtrinity SyntaxTerm per row, then render the
-    // outer array via hashtrinity's JSON codec. The per-line shape
+    // Hand-compose a wirefold SyntaxTerm per row, then render the
+    // outer array via wirefold's JSON codec. The per-line shape
     // matches what serde_json::to_vec_pretty produced before the swap;
     // bit-identical output verified in run_eval.rs's smoke run after
     // the patch.
@@ -1435,8 +1435,8 @@ pub fn drift_report(
     let raw = fs::read_to_string(baseline_path)
         .map_err(|e| format!("reading baseline {baseline_path:?}: {e}"))?;
     let v = parse_surface(Surface::Json, &raw)
-        .map_err(|e| format!("parsing baseline JSON (hashtrinity): {e:?}"))?;
-    // Walk the hashtrinity SyntaxTerm manually: no serde_json, no
+        .map_err(|e| format!("parsing baseline JSON (wirefold): {e:?}"))?;
+    // Walk the wirefold SyntaxTerm manually: no serde_json, no
     // unsafe heap scratch. Same lookup semantics as the old serde code.
     let baseline_obj = match &v {
         SyntaxTerm::Bu(m) => m,

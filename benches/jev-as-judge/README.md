@@ -15,7 +15,7 @@ Five backends, four splits, three guard-fold-class objectives:
 - `guardfold::Guard::calibrate` *direct* — split-conformal Jaccard
   over the witness sketches, no GBM. (Headline.)
 - `NandhaKishorM/laya` — captured offline by `scripts/capture_laya.py`,
-  read here from hashtrinity-parsed NDJSON.
+  read here from wirefold-parsed NDJSON.
 - `TypeSafe/Jev` — captured offline by `scripts/capture_jev.py`
   when `TYPESAFE_API_KEY` is set; falls back to paper-published
   numbers (arXiv:2609.26550 §4 Table 2) when not.
@@ -59,7 +59,7 @@ Exit code 4 on per-class F1 regression over the tolerance.
 
 ```
 jev-as-judge-bench
-├── hashtrinity  (JSON parse + render — no serde_json)
+├── wirefold  (JSON parse + render — no serde_json)
 ├── modelfold    (AutoUnit substrate via ::auto::AutoUnit)
 └── guardfold    (the actual substrate under test via ::guard::Guard::calibrate)
 ```

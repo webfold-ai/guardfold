@@ -590,16 +590,16 @@ pub fn write_swot(bench_root: &Path) -> Result<String, String> {
 }
 
 // ----------------------------------------------------------------------
-// Manual JSON serialiser for `SwotMatrix`. hashtrinity's codec does the
+// Manual JSON serialiser for `SwotMatrix`. wirefold's codec does the
 // work: we hand-build a `SyntaxTerm` (one object, one array of object
 // rows), then `render_surface(Surface::Json)` produces the JSON string.
 // No serde_json in this file.
 // ----------------------------------------------------------------------
 
-use hashtrinity::codec::render_surface;
-use hashtrinity::codec::Surface;
+use wirefold::codec::render_surface;
+use wirefold::codec::Surface;
 
-fn render_json(term: &hashtrinity::codec::SyntaxTerm) -> String {
+fn render_json(term: &wirefold::codec::SyntaxTerm) -> String {
     render_surface(term, Surface::Json)
 }
 
@@ -627,45 +627,45 @@ fn indent(n: usize, s: &str) -> String {
         .join("\n")
 }
 
-fn fs_to_string(v: &FeatureStatus) -> hashtrinity::codec::SyntaxTerm {
-    use hashtrinity::codec::syntax::Atom;
-    hashtrinity::codec::SyntaxTerm::Bu(vec![
-        ("present".into(), hashtrinity::codec::SyntaxTerm::B(Atom::Bool(v.present))),
+fn fs_to_string(v: &FeatureStatus) -> wirefold::codec::SyntaxTerm {
+    use wirefold::codec::syntax::Atom;
+    wirefold::codec::SyntaxTerm::Bu(vec![
+        ("present".into(), wirefold::codec::SyntaxTerm::B(Atom::Bool(v.present))),
         (
             "evidence_paths".into(),
-            hashtrinity::codec::SyntaxTerm::Fourth(
+            wirefold::codec::SyntaxTerm::Fourth(
                 v.evidence_paths
                     .iter()
                     .map(|p| {
-                        hashtrinity::codec::SyntaxTerm::B(Atom::Str(p.clone()))
+                        wirefold::codec::SyntaxTerm::B(Atom::Str(p.clone()))
                     })
                     .collect(),
             ),
         ),
         (
             "inferred_from".into(),
-            hashtrinity::codec::SyntaxTerm::B(Atom::Str(v.inferred_from.clone())),
+            wirefold::codec::SyntaxTerm::B(Atom::Str(v.inferred_from.clone())),
         ),
     ])
 }
 
-fn row_to_json(r: &SwotRow) -> hashtrinity::codec::SyntaxTerm {
-    hashtrinity::codec::SyntaxTerm::Bu(vec![
+fn row_to_json(r: &SwotRow) -> wirefold::codec::SyntaxTerm {
+    wirefold::codec::SyntaxTerm::Bu(vec![
         (
             "quadrant".into(),
-            hashtrinity::codec::SyntaxTerm::B(hashtrinity::codec::syntax::Atom::Str(
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
                 quad_str(r.quadrant).to_string(),
             )),
         ),
         (
             "name".into(),
-            hashtrinity::codec::SyntaxTerm::B(hashtrinity::codec::syntax::Atom::Str(
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
                 r.name.clone(),
             )),
         ),
         (
             "detail".into(),
-            hashtrinity::codec::SyntaxTerm::B(hashtrinity::codec::syntax::Atom::Str(
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
                 r.detail.clone(),
             )),
         ),
@@ -675,13 +675,13 @@ fn row_to_json(r: &SwotRow) -> hashtrinity::codec::SyntaxTerm {
         ),
         (
             "impact".into(),
-            hashtrinity::codec::SyntaxTerm::B(hashtrinity::codec::syntax::Atom::Str(
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
                 impact_str(r.impact).to_string(),
             )),
         ),
         (
             "closure".into(),
-            hashtrinity::codec::SyntaxTerm::B(hashtrinity::codec::syntax::Atom::Str(
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
                 r.closure.clone(),
             )),
         ),
@@ -689,36 +689,36 @@ fn row_to_json(r: &SwotRow) -> hashtrinity::codec::SyntaxTerm {
 }
 
 fn swot_to_json(m: &SwotMatrix) -> Vec<u8> {
-    use hashtrinity::codec::syntax::Atom;
-    let upstream = hashtrinity::codec::SyntaxTerm::Bu(vec![
+    use wirefold::codec::syntax::Atom;
+    let upstream = wirefold::codec::SyntaxTerm::Bu(vec![
         (
             "name".into(),
-            hashtrinity::codec::SyntaxTerm::B(Atom::Str(m.upstream.name.to_string())),
+            wirefold::codec::SyntaxTerm::B(Atom::Str(m.upstream.name.to_string())),
         ),
         (
             "url".into(),
-            hashtrinity::codec::SyntaxTerm::B(Atom::Str(m.upstream.url.to_string())),
+            wirefold::codec::SyntaxTerm::B(Atom::Str(m.upstream.url.to_string())),
         ),
         (
             "local_copy".into(),
-            hashtrinity::codec::SyntaxTerm::B(Atom::Bool(m.upstream.local_copy)),
+            wirefold::codec::SyntaxTerm::B(Atom::Bool(m.upstream.local_copy)),
         ),
     ]);
-    let rows: Vec<hashtrinity::codec::SyntaxTerm> =
+    let rows: Vec<wirefold::codec::SyntaxTerm> =
         m.rows.iter().map(row_to_json).collect();
-    let body = hashtrinity::codec::SyntaxTerm::Bu(vec![
+    let body = wirefold::codec::SyntaxTerm::Bu(vec![
         (
             "version".into(),
-            hashtrinity::codec::SyntaxTerm::B(Atom::Num(m.version.to_string())),
+            wirefold::codec::SyntaxTerm::B(Atom::Num(m.version.to_string())),
         ),
         ("upstream".into(), upstream),
         (
             "substrate".into(),
-            hashtrinity::codec::SyntaxTerm::B(Atom::Str(m.substrate.clone())),
+            wirefold::codec::SyntaxTerm::B(Atom::Str(m.substrate.clone())),
         ),
         (
             "rows".into(),
-            hashtrinity::codec::SyntaxTerm::Fourth(rows),
+            wirefold::codec::SyntaxTerm::Fourth(rows),
         ),
     ]);
     let pretty = render_obj_json_pretty(&body, 2);
@@ -726,9 +726,9 @@ fn swot_to_json(m: &SwotMatrix) -> Vec<u8> {
 }
 
 /// JSON renderer used by the SWOT writer: indent-aware pretty print.
-/// Calls into hashtrinity's codec (no serde_json, no Python, no reqwest).
+/// Calls into wirefold's codec (no serde_json, no Python, no reqwest).
 pub fn render_obj_json_pretty(
-    term: &hashtrinity::codec::SyntaxTerm,
+    term: &wirefold::codec::SyntaxTerm,
     indent_n: usize,
 ) -> String {
     let pad = " ".repeat(indent_n);

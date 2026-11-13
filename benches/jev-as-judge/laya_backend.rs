@@ -1,6 +1,6 @@
 //! `laya_backend` — read the Laya outputs captured offline by
 //! `scripts/capture_laya.py` and reproduce Laya's decisions as a
-//! [`crate::Backend`] impl. Pure hashtrinity parsing + pure hashtrinity
+//! [`crate::Backend`] impl. Pure wirefold parsing + pure wirefold
 //! rendering; no Python, no reqwest, no serde_json, no HF access
 //! needed at run time.
 //!
@@ -15,8 +15,8 @@ use std::fs;
 use std::io::Write;
 use std::path::Path;
 
-use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
-use hashtrinity::codec::{parse_surface, render_surface, Surface};
+use wirefold::codec::syntax::{Atom, SyntaxTerm};
+use wirefold::codec::{parse_surface, render_surface, Surface};
 
 use crate::run_eval::{
     jf, jstr, per_class_metrics, ht_arr, ht_null, ht_num, ht_obj, ht_str, render_json,
@@ -48,9 +48,9 @@ pub struct LayaSummary {
     pub model: String,
 }
 
-/// Parse an NDJSON line with hashtrinity (no serde_json).
+/// Parse an NDJSON line with wirefold (no serde_json).
 fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
-    let term = parse_surface(Surface::Json, line).map_err(|e| format!("hashtrinity: {e:?}"))?;
+    let term = parse_surface(Surface::Json, line).map_err(|e| format!("wirefold: {e:?}"))?;
     let obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
@@ -123,7 +123,7 @@ pub fn read_laya_outputs(path: &Path) -> Result<Vec<LayaCase>, String> {
 /// Read one split's `laya_summary.json`.
 pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
-    let term = parse_surface(Surface::Json, &text).map_err(|e| format!("hashtrinity: {e:?}"))?;
+    let term = parse_surface(Surface::Json, &text).map_err(|e| format!("wirefold: {e:?}"))?;
     let obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
@@ -297,7 +297,7 @@ pub fn write_laya_comparison(
         "Laya is captured by `scripts/capture_laya.py` (one-shot Python that runs\n\
          Laya's Router.predict on every JEV-bench test row and saves the\n\
          decisions). The Rust bench consumes the captured NDJSON with\n\
-         hashtrinity's codec — no Python in the binary, no reqwest, no\n\
+         wirefold's codec — no Python in the binary, no reqwest, no\n\
          HF access.\n\n"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;

@@ -226,7 +226,7 @@ fn main() {
     // ---- cases.ndjson — one JSON line per held-out test row ----
     // (SWOT row: High-impact opportunity. Pairs with `report.json` for
     // tooling that doesn't want to re-run the model.)
-    let all_cases: Vec<hashtrinity::codec::SyntaxTerm> = report_rows
+    let all_cases: Vec<wirefold::codec::SyntaxTerm> = report_rows
         .iter()
         .flat_map(|r| r.cases.iter().cloned())
         .collect();
@@ -334,7 +334,7 @@ fn main() {
     // pre-captured Laya decisions from `scripts/capture_laya.py`)
     // and emits `laya_vs_autounit.{md,json}` next to `report.md`.
     // The Python side runs once and lives outside the bench binary;
-    // the Rust side is hashtrinity-only.
+    // the Rust side is wirefold-only.
     let mut laya_pairs: Vec<(String, Vec<laya_backend::LayaCase>, laya_backend::LayaSummary, Vec<String>)> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
     for split in &splits {
@@ -462,7 +462,7 @@ fn write_guardfold_direct(
     pairs: &[(String, Vec<(String, usize)>, Vec<(String, usize)>, Vec<String>)],
 ) {
     let path_md = bench_root.join("guardfold_direct.md");
-    let mut entries: Vec<hashtrinity::codec::SyntaxTerm> = Vec::new();
+    let mut entries: Vec<wirefold::codec::SyntaxTerm> = Vec::new();
     let body: String = {
         let mut s = String::from(
             "# guardfold-direct vs AutoUnit — same train rows, same alpha=100\n\n",
