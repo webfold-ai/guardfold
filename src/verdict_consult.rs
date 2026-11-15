@@ -85,15 +85,21 @@ mod tests {
     #[test]
     fn verdict_gate_of_maps_known_verdicts() {
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "serve".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "serve".into()
+            }),
             VerdictGate::Serve
         );
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "flagged".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "flagged".into()
+            }),
             VerdictGate::Flagged
         );
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "deopt".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "deopt".into()
+            }),
             VerdictGate::Deopt
         );
     }
@@ -101,7 +107,9 @@ mod tests {
     #[test]
     fn verdict_gate_of_fails_safe_on_unknown_verdict() {
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "quantum-maybe".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "quantum-maybe".into()
+            }),
             VerdictGate::Deopt
         );
     }

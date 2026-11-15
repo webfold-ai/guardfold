@@ -26,8 +26,7 @@ use wirefold::codec::{parse_surface, render_surface, Surface};
 
 use crate::laya_backend::LayaCase;
 use crate::run_eval::{
-    jf, jstr, per_class_metrics, ht_arr, ht_null, ht_num, ht_obj, ht_str, render_json,
-    SplitResult,
+    ht_arr, ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, render_json, SplitResult,
 };
 
 /// One witness row ingested as the stand-alone guard's reference set.
@@ -46,7 +45,10 @@ pub fn calibrate_guard<S>(witnesses: &[(S, usize)], alpha_milli: u32) -> Guard
 where
     S: AsRef<str>,
 {
-    let sket: Vec<Sketch> = witnesses.iter().map(|(t, _)| Sketch::of(t.as_ref())).collect();
+    let sket: Vec<Sketch> = witnesses
+        .iter()
+        .map(|(t, _)| Sketch::of(t.as_ref()))
+        .collect();
     Guard::calibrate(sket, alpha_milli)
 }
 
@@ -100,9 +102,8 @@ pub fn guardfold_split_result(
         *class_counts.entry(*c).or_insert(0) += 1;
     }
     let total_witnesses = witnesses.len().max(1);
-    let class_prior = |c: usize| -> f64 {
-        *class_counts.get(&c).unwrap_or(&0) as f64 / total_witnesses as f64
-    };
+    let class_prior =
+        |c: usize| -> f64 { *class_counts.get(&c).unwrap_or(&0) as f64 / total_witnesses as f64 };
 
     for (text, gold) in test_rows {
         let sketch = sketch_of(text);
@@ -206,11 +207,7 @@ pub fn guardfold_split_result(
 /// is computed against the held witness set. Returns `(admitted,
 /// distance)` where `admitted = guard.admit(sketch)` is the canonical
 /// decision.
-fn guard_distance(
-    guard: &Guard,
-    sketch: &Sketch,
-    _witness_sketches: &[Sketch],
-) -> (bool, f64) {
+fn guard_distance(guard: &Guard, sketch: &Sketch, _witness_sketches: &[Sketch]) -> (bool, f64) {
     // The guard's exposed distance to the closest witness is the
     // 1 - Jaccard similarity. We round to the witness set the guard
     // itself holds (it's calibrated on the witness set passed in).
@@ -279,8 +276,7 @@ pub fn read_test_rows(path: &Path) -> Result<Vec<(String, usize)>, String> {
         if line.is_empty() {
             continue;
         }
-        let term = parse_surface(Surface::Json, line)
-            .map_err(|e| format!("parse: {e:?}"))?;
+        let term = parse_surface(Surface::Json, line).map_err(|e| format!("parse: {e:?}"))?;
         let text = jf(&term, "text").and_then(jstr).unwrap_or_default();
         let gold = jf(&term, "gold")
             .and_then(|t| match t {

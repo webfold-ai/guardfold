@@ -18,11 +18,10 @@ use std::path::Path;
 use wirefold::codec::syntax::{Atom, SyntaxTerm};
 use wirefold::codec::{parse_surface, render_surface, Surface};
 
+use crate::run_eval::PerClassMetrics as _;
 use crate::run_eval::{
-    jf, jstr, per_class_metrics, ht_arr, ht_null, ht_num, ht_obj, ht_str, render_json,
-    SplitResult,
-};
-use crate::run_eval::PerClassMetrics as _; // keep the symbol touched
+    ht_arr, ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, render_json, SplitResult,
+}; // keep the symbol touched
 
 /// One Laya decision for one test case, read off `laya_outputs.jsonl`.
 #[derive(Clone, Debug)]
@@ -62,7 +61,9 @@ fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
             _ => None,
         })
         .unwrap_or(0);
-    let predicted_label = jf(&term, "predicted_label").and_then(jstr).unwrap_or_default();
+    let predicted_label = jf(&term, "predicted_label")
+        .and_then(jstr)
+        .unwrap_or_default();
     let predicted = jf(&term, "predicted").and_then(|t| match t {
         SyntaxTerm::B(Atom::Num(n)) => n.parse().ok(),
         _ => None,
@@ -73,11 +74,10 @@ fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
             _ => None,
         })
         .unwrap_or(0.0);
-    let probabilities_obj = jf(&term, "probabilities")
-        .and_then(|t| match t {
-            SyntaxTerm::Bu(m) => Some(m),
-            _ => None,
-        });
+    let probabilities_obj = jf(&term, "probabilities").and_then(|t| match t {
+        SyntaxTerm::Bu(m) => Some(m),
+        _ => None,
+    });
     let probabilities = probabilities_obj
         .map(|kv| {
             kv.iter()
@@ -291,7 +291,8 @@ pub fn write_laya_comparison(
     let path_md = bench_root.join("laya_vs_autounit.md");
     let mut f = fs::File::create(&path_md).map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
-    writeln!(f, "# Laya vs AutoUnit — regression comparison\n\n").map_err(|e| format!("writing {path_md:?}: {e}"))?;
+    writeln!(f, "# Laya vs AutoUnit — regression comparison\n\n")
+        .map_err(|e| format!("writing {path_md:?}: {e}"))?;
     writeln!(
         f,
         "Laya is captured by `scripts/capture_laya.py` (one-shot Python that runs\n\
@@ -307,8 +308,7 @@ pub fn write_laya_comparison(
         "| split | AutoUnit acc (admitted) | Laya acc | Δ (auto - laya) | Laya mean conf |"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
-    writeln!(f, "|---|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path_md:?}: {e}"))?;
+    writeln!(f, "|---|---:|---:|---:|---:|").map_err(|e| format!("writing {path_md:?}: {e}"))?;
     let mut entries: Vec<SyntaxTerm> = Vec::new();
     for (name, _cases, summary, _names) in laya_results {
         let auto_acc = auto_results
@@ -318,7 +318,11 @@ pub fn write_laya_comparison(
         let row = match auto_acc {
             Some(a) => format!(
                 "| {} | {:.4} | {:.4} | {:+.4} | {:.4} |",
-                name, a, summary.accuracy, a - summary.accuracy, summary.mean_confidence
+                name,
+                a,
+                summary.accuracy,
+                a - summary.accuracy,
+                summary.mean_confidence
             ),
             None => format!(
                 "| {} | (not run) | {:.4} | n/a | {:.4} |",
@@ -328,12 +332,18 @@ pub fn write_laya_comparison(
         writeln!(f, "{row}").map_err(|e| format!("writing {path_md:?}: {e}"))?;
         entries.push(ht_obj(&[
             ("split".into(), ht_str(name)),
-            ("autounit_acc".into(), match auto_acc {
-                Some(a) => ht_num(a),
-                None => ht_null(),
-            }),
+            (
+                "autounit_acc".into(),
+                match auto_acc {
+                    Some(a) => ht_num(a),
+                    None => ht_null(),
+                },
+            ),
             ("laya_acc".into(), ht_num(summary.accuracy)),
-            ("laya_mean_confidence".into(), ht_num(summary.mean_confidence)),
+            (
+                "laya_mean_confidence".into(),
+                ht_num(summary.mean_confidence),
+            ),
             ("laya_n".into(), ht_num(summary.n_test)),
             ("laya_model".into(), ht_str(&summary.model)),
         ]));
@@ -350,10 +360,7 @@ pub fn write_laya_comparison(
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
     let path_json = bench_root.join("laya_vs_autounit.json");
-    let body = ht_obj(&[(
-        "splits".into(),
-        ht_arr(&entries),
-    )]);
+    let body = ht_obj(&[("splits".into(), ht_arr(&entries))]);
     fs::write(&path_json, render_json(&body).into_bytes())
         .map_err(|e| format!("writing {path_json:?}: {e}"))?;
     Ok(())

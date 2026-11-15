@@ -502,16 +502,18 @@ pub fn write_swot(bench_root: &Path) -> Result<String, String> {
     let mut md = String::new();
 
     md.push_str("# JEV-as-Judge bench — SWOT analysis\n\n");
-    md.push_str(
-        "Substrate: **",
-    );
+    md.push_str("Substrate: **");
     md.push_str(&matrix.substrate);
     md.push_str("**\n\nUpstream harness: `");
     md.push_str(matrix.upstream.name);
     md.push_str("` (");
     md.push_str(matrix.upstream.url);
     md.push_str(").\n\nLocal copy present: ");
-    md.push_str(if matrix.upstream.local_copy { "yes" } else { "**no**" });
+    md.push_str(if matrix.upstream.local_copy {
+        "yes"
+    } else {
+        "**no**"
+    });
     md.push_str(
         " — every claimed feature below is either backed by a path on this machine \
          (`[observed]`) or explicitly inferred (`[inferred]`) with the inference stated in the \
@@ -547,11 +549,7 @@ pub fn write_swot(bench_root: &Path) -> Result<String, String> {
                     md.push_str("(no local evidence; check upstream)");
                 }
             }
-            md.push_str(&format!(
-                " | {} | {} |\n",
-                r.impact.label(),
-                r.closure
-            ));
+            md.push_str(&format!(" | {} | {} |\n", r.impact.label(), r.closure));
         }
         md.push('\n');
     };
@@ -563,10 +561,26 @@ pub fn write_swot(bench_root: &Path) -> Result<String, String> {
 
     // Summary counts — a one-glance view.
     let counts = (
-        matrix.rows.iter().filter(|r| r.quadrant == Quadrant::Strength).count(),
-        matrix.rows.iter().filter(|r| r.quadrant == Quadrant::Weakness).count(),
-        matrix.rows.iter().filter(|r| r.quadrant == Quadrant::Opportunity).count(),
-        matrix.rows.iter().filter(|r| r.quadrant == Quadrant::Threat).count(),
+        matrix
+            .rows
+            .iter()
+            .filter(|r| r.quadrant == Quadrant::Strength)
+            .count(),
+        matrix
+            .rows
+            .iter()
+            .filter(|r| r.quadrant == Quadrant::Weakness)
+            .count(),
+        matrix
+            .rows
+            .iter()
+            .filter(|r| r.quadrant == Quadrant::Opportunity)
+            .count(),
+        matrix
+            .rows
+            .iter()
+            .filter(|r| r.quadrant == Quadrant::Threat)
+            .count(),
     );
     md.push_str(&format!(
         "## Summary\n\n\
@@ -630,15 +644,16 @@ fn indent(n: usize, s: &str) -> String {
 fn fs_to_string(v: &FeatureStatus) -> wirefold::codec::SyntaxTerm {
     use wirefold::codec::syntax::Atom;
     wirefold::codec::SyntaxTerm::Bu(vec![
-        ("present".into(), wirefold::codec::SyntaxTerm::B(Atom::Bool(v.present))),
+        (
+            "present".into(),
+            wirefold::codec::SyntaxTerm::B(Atom::Bool(v.present)),
+        ),
         (
             "evidence_paths".into(),
             wirefold::codec::SyntaxTerm::Fourth(
                 v.evidence_paths
                     .iter()
-                    .map(|p| {
-                        wirefold::codec::SyntaxTerm::B(Atom::Str(p.clone()))
-                    })
+                    .map(|p| wirefold::codec::SyntaxTerm::B(Atom::Str(p.clone())))
                     .collect(),
             ),
         ),
@@ -659,20 +674,13 @@ fn row_to_json(r: &SwotRow) -> wirefold::codec::SyntaxTerm {
         ),
         (
             "name".into(),
-            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
-                r.name.clone(),
-            )),
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(r.name.clone())),
         ),
         (
             "detail".into(),
-            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
-                r.detail.clone(),
-            )),
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(r.detail.clone())),
         ),
-        (
-            "on_this_bench".into(),
-            fs_to_string(&r.on_this_bench),
-        ),
+        ("on_this_bench".into(), fs_to_string(&r.on_this_bench)),
         (
             "impact".into(),
             wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
@@ -681,9 +689,7 @@ fn row_to_json(r: &SwotRow) -> wirefold::codec::SyntaxTerm {
         ),
         (
             "closure".into(),
-            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(
-                r.closure.clone(),
-            )),
+            wirefold::codec::SyntaxTerm::B(wirefold::codec::syntax::Atom::Str(r.closure.clone())),
         ),
     ])
 }
@@ -704,8 +710,7 @@ fn swot_to_json(m: &SwotMatrix) -> Vec<u8> {
             wirefold::codec::SyntaxTerm::B(Atom::Bool(m.upstream.local_copy)),
         ),
     ]);
-    let rows: Vec<wirefold::codec::SyntaxTerm> =
-        m.rows.iter().map(row_to_json).collect();
+    let rows: Vec<wirefold::codec::SyntaxTerm> = m.rows.iter().map(row_to_json).collect();
     let body = wirefold::codec::SyntaxTerm::Bu(vec![
         (
             "version".into(),
@@ -716,10 +721,7 @@ fn swot_to_json(m: &SwotMatrix) -> Vec<u8> {
             "substrate".into(),
             wirefold::codec::SyntaxTerm::B(Atom::Str(m.substrate.clone())),
         ),
-        (
-            "rows".into(),
-            wirefold::codec::SyntaxTerm::Fourth(rows),
-        ),
+        ("rows".into(), wirefold::codec::SyntaxTerm::Fourth(rows)),
     ]);
     let pretty = render_obj_json_pretty(&body, 2);
     pretty.into_bytes()
@@ -727,10 +729,7 @@ fn swot_to_json(m: &SwotMatrix) -> Vec<u8> {
 
 /// JSON renderer used by the SWOT writer: indent-aware pretty print.
 /// Calls into wirefold's codec (no serde_json, no Python, no reqwest).
-pub fn render_obj_json_pretty(
-    term: &wirefold::codec::SyntaxTerm,
-    indent_n: usize,
-) -> String {
+pub fn render_obj_json_pretty(term: &wirefold::codec::SyntaxTerm, indent_n: usize) -> String {
     let pad = " ".repeat(indent_n);
     let base = render_json(term);
     base.lines()
