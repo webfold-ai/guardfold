@@ -431,12 +431,7 @@ fn main() {
         _ => false,
     };
     if do_guardfold {
-        let mut gf_pairs: Vec<(
-            String,
-            Vec<(String, usize)>,
-            Vec<(String, usize)>,
-            Vec<String>,
-        )> = Vec::new();
+        let mut gf_pairs: Vec<SplitPairs> = Vec::new();
         for split in &splits {
             let test_p = bench_root()
                 .join("splits")
@@ -477,6 +472,14 @@ fn main() {
     }
 }
 
+/// One split's guard inputs: name, train rows, test rows, witness texts.
+type SplitPairs = (
+    String,
+    Vec<(String, usize)>,
+    Vec<(String, usize)>,
+    Vec<String>,
+);
+
 /// Write the guardfold-direct comparison: a markdown table that
 /// sides AutoUnit (the GBM-backed substrate) against guardfold-direct
 /// (the bare split-conformal guard). Both columns use the SAME train
@@ -486,12 +489,7 @@ fn main() {
 fn write_guardfold_direct(
     bench_root: &Path,
     auto_results: &[run_eval::SplitResult],
-    pairs: &[(
-        String,
-        Vec<(String, usize)>,
-        Vec<(String, usize)>,
-        Vec<String>,
-    )],
+    pairs: &[SplitPairs],
 ) {
     let path_md = bench_root.join("guardfold_direct.md");
     let mut entries: Vec<wirefold::codec::SyntaxTerm> = Vec::new();
