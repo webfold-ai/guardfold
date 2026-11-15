@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use wirefold::codec::syntax::Atom;
-use wirefold::codec::{parse_surface, render_surface, Surface, SyntaxTerm};
+use wirefold::codec::{parse_surface, Surface, SyntaxTerm};
 
 use modelfold::auto::{AutoUnit, Decision, DistillConfig, Witness};
 
@@ -234,7 +234,6 @@ pub struct Row {
 }
 
 pub fn jf<'a>(t: &'a SyntaxTerm, k: &str) -> Option<&'a SyntaxTerm> {
-    use wirefold::codec::SyntaxTerm;
     match t {
         SyntaxTerm::Bu(v) => v.iter().find(|(kk, _)| kk == k).map(|(_, x)| x),
         _ => None,
@@ -258,7 +257,6 @@ fn jnum_usize(t: &SyntaxTerm) -> Option<usize> {
 }
 
 fn read_jsonl_rows(path: &Path) -> Result<Vec<Row>, String> {
-    use wirefold::codec::SyntaxTerm;
     use wirefold::codec::{parse_surface, Surface};
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
     let mut rows = Vec::new();
@@ -1449,8 +1447,6 @@ pub fn drift_report(
     current: &[SplitResult],
     tolerance_pp: f64,
 ) -> Result<DriftReport, String> {
-    let raw = fs::read_to_string(baseline_path)
-        .map_err(|e| format!("reading baseline {baseline_path:?}: {e}"))?;
     let raw = fs::read_to_string(baseline_path)
         .map_err(|e| format!("reading baseline {baseline_path:?}: {e}"))?;
     let v = parse_surface(Surface::Json, &raw)

@@ -16,15 +16,13 @@ use std::io::Write;
 use std::path::Path;
 
 use wirefold::codec::syntax::{Atom, SyntaxTerm};
-use wirefold::codec::{parse_surface, render_surface, Surface};
+use wirefold::codec::{parse_surface, Surface};
 
-use crate::run_eval::PerClassMetrics as _;
-use crate::run_eval::{
-    ht_arr, ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, render_json, SplitResult,
-}; // keep the symbol touched
+use crate::run_eval::{ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, SplitResult}; // keep the symbol touched
 
 /// One Laya decision for one test case, read off `laya_outputs.jsonl`.
 #[derive(Clone, Debug)]
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub struct LayaCase {
     pub text: String,
     pub gold: usize,
@@ -38,6 +36,7 @@ pub struct LayaCase {
 
 /// One capture-summary line read off `<split>/laya_summary.json`.
 #[derive(Clone, Debug)]
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub struct LayaSummary {
     pub split: String,
     pub n_test: usize,
@@ -50,7 +49,7 @@ pub struct LayaSummary {
 /// Parse an NDJSON line with wirefold (no serde_json).
 fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
     let term = parse_surface(Surface::Json, line).map_err(|e| format!("wirefold: {e:?}"))?;
-    let obj = match &term {
+    let _obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
     };
@@ -124,7 +123,7 @@ pub fn read_laya_outputs(path: &Path) -> Result<Vec<LayaCase>, String> {
 pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
     let term = parse_surface(Surface::Json, &text).map_err(|e| format!("wirefold: {e:?}"))?;
-    let obj = match &term {
+    let _obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
     };
@@ -162,6 +161,7 @@ pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
 /// `run_eval::run_one_split`'s aggregation, but uses the captured
 /// `(text, gold, predicted, confidence)` tuples verbatim rather than
 /// re-running inference.
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub fn laya_split_result(
     split_name: &str,
     cases: &[LayaCase],

@@ -22,14 +22,13 @@ use std::path::Path;
 
 use guardfold::guard::{fnv1a32, Guard, Sketch};
 use wirefold::codec::syntax::{Atom, SyntaxTerm};
-use wirefold::codec::{parse_surface, render_surface, Surface};
+use wirefold::codec::{parse_surface, Surface};
 
 use crate::laya_backend::LayaCase;
-use crate::run_eval::{
-    ht_arr, ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, render_json, SplitResult,
-};
+use crate::run_eval::{ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, SplitResult};
 
 /// One witness row ingested as the stand-alone guard's reference set.
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 fn witness_sketches(witnesses: &[(String, usize)]) -> Vec<Sketch> {
     witnesses.iter().map(|(t, _)| Sketch::of(t)).collect()
 }
@@ -291,6 +290,7 @@ pub fn read_test_rows(path: &Path) -> Result<Vec<(String, usize)>, String> {
 
 /// Read LayaCase from a laya_outputs.jsonl line (for compatibility
 /// with the existing laya_backend's read function re-export).
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub fn read_laya_cases(path: &Path) -> Result<Vec<LayaCase>, String> {
     crate::laya_backend::read_laya_outputs(path)
 }

@@ -424,7 +424,7 @@ fn main() {
             true
         }
     };
-    let do_autounit = match backend_arg.as_deref() {
+    let _do_autounit = match backend_arg.as_deref() {
         None | Some("guardfold") => true, // Always-on regression baseline
         Some("autounit") => true,
         Some("both") => true,

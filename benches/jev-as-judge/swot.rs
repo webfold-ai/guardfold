@@ -633,6 +633,7 @@ fn impact_str(i: Impact) -> &'static str {
     }
 }
 
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 fn indent(n: usize, s: &str) -> String {
     let pad = " ".repeat(n);
     s.lines()
