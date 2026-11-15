@@ -18,7 +18,9 @@ use std::path::Path;
 use wirefold::codec::syntax::{Atom, SyntaxTerm};
 use wirefold::codec::{parse_surface, Surface};
 
-use crate::run_eval::{ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, SplitResult}; // keep the symbol touched
+use crate::run_eval::{
+    ht_arr, ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, render_json, SplitResult,
+}; // keep the symbol touched
 
 /// One Laya decision for one test case, read off `laya_outputs.jsonl`.
 #[derive(Clone, Debug)]
@@ -123,7 +125,7 @@ pub fn read_laya_outputs(path: &Path) -> Result<Vec<LayaCase>, String> {
 pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
     let term = parse_surface(Surface::Json, &text).map_err(|e| format!("wirefold: {e:?}"))?;
-    let _obj = match &term {
+    let obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
     };
