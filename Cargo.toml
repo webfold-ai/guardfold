@@ -24,6 +24,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
+# benches/jev-as-judge is its own workspace member; without this cargo also compiles its main.rs as a bench
+# of THIS crate (no wirefold/modelfold dependency here) and `cargo check --all-targets` fails.
+autobenches = false
 description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by default."
 
 [dependencies]
