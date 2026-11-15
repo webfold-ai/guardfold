@@ -5,23 +5,7 @@ version = 4
 [[package]]
 name = "apeiron"
 version = "0.1.0"
-source = "git+https://github.com/webfold-ai/apeiron?rev=1c3d4a1da565cde409f6f3cb343086aa6853eb9c#1c3d4a1da565cde409f6f3cb343086aa6853eb9c"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "apeiron"
-version = "0.1.0"
 source = "git+https://github.com/webfold-ai/apeiron?rev=85b404b8dc89903c5c588a2cd1d10bfa5b9e64bc#85b404b8dc89903c5c588a2cd1d10bfa5b9e64bc"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "apeiron"
-version = "0.1.0"
-source = "git+https://github.com/webfold-ai/apeiron?rev=95610894305f936d79a477bd96314d54ff9157b2#95610894305f936d79a477bd96314d54ff9157b2"
 dependencies = [
  "libc",
 ]
@@ -65,7 +49,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 [[package]]
 name = "cast-cli-macro"
 version = "0.1.0"
-source = "git+https://github.com/webfold-ai/modelfold?rev=c16e09be3b9e8ee019a435bfe867d9f21497a755#c16e09be3b9e8ee019a435bfe867d9f21497a755"
+source = "git+https://github.com/webfold-ai/modelfold?rev=1c19cc8c98b48834e72b325c8a172543190d6ad6#1c19cc8c98b48834e72b325c8a172543190d6ad6"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -310,13 +294,8 @@ name = "guardfold"
 version = "0.1.0"
 dependencies = [
  "reqwest",
- "wirefold 0.1.0 (git+https://github.com/webfold-ai/wirefold?rev=28d875794d4541eb952d23984be411348dc3f1c0)",
+ "wirefold",
 ]
-
-[[package]]
-name = "guardfold"
-version = "0.1.0"
-source = "git+https://github.com/Ptyktos/guardfold#faaf9719e79a1179c08f2c44205c417404753c34"
 
 [[package]]
 name = "h2"
@@ -590,9 +569,9 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 name = "jev-as-judge-bench"
 version = "0.1.0"
 dependencies = [
- "guardfold 0.1.0",
+ "guardfold",
  "modelfold",
- "wirefold 0.1.0 (git+https://github.com/webfold-ai/wirefold?rev=28d875794d4541eb952d23984be411348dc3f1c0)",
+ "wirefold",
 ]
 
 [[package]]
@@ -656,17 +635,17 @@ dependencies = [
 [[package]]
 name = "modelfold"
 version = "0.1.0"
-source = "git+https://github.com/webfold-ai/modelfold?rev=c16e09be3b9e8ee019a435bfe867d9f21497a755#c16e09be3b9e8ee019a435bfe867d9f21497a755"
+source = "git+https://github.com/webfold-ai/modelfold?rev=1c19cc8c98b48834e72b325c8a172543190d6ad6#1c19cc8c98b48834e72b325c8a172543190d6ad6"
 dependencies = [
- "apeiron 0.1.0 (git+https://github.com/webfold-ai/apeiron?rev=95610894305f936d79a477bd96314d54ff9157b2)",
+ "apeiron",
  "cast-cli-macro",
- "guardfold 0.1.0 (git+https://github.com/Ptyktos/guardfold)",
+ "guardfold",
  "libc",
  "rayon",
  "serde",
  "serde_json",
  "transcode",
- "wirefold 0.1.0 (git+https://github.com/webfold-ai/wirefold?rev=d8bbc576b66ad93d6a1ef6438d4183def00ba6ee)",
+ "wirefold",
 ]
 
 [[package]]
@@ -1521,22 +1500,14 @@ name = "wirefold"
 version = "0.1.0"
 source = "git+https://github.com/webfold-ai/wirefold?rev=28d875794d4541eb952d23984be411348dc3f1c0#28d875794d4541eb952d23984be411348dc3f1c0"
 dependencies = [
- "apeiron 0.1.0 (git+https://github.com/webfold-ai/apeiron?rev=85b404b8dc89903c5c588a2cd1d10bfa5b9e64bc)",
-]
-
-[[package]]
-name = "wirefold"
-version = "0.1.0"
-source = "git+https://github.com/webfold-ai/wirefold?rev=d8bbc576b66ad93d6a1ef6438d4183def00ba6ee#d8bbc576b66ad93d6a1ef6438d4183def00ba6ee"
-dependencies = [
- "apeiron 0.1.0 (git+https://github.com/webfold-ai/apeiron?rev=1c3d4a1da565cde409f6f3cb343086aa6853eb9c)",
+ "apeiron",
  "wirefold_derive",
 ]
 
 [[package]]
 name = "wirefold_derive"
 version = "0.1.0"
-source = "git+https://github.com/webfold-ai/wirefold?rev=d8bbc576b66ad93d6a1ef6438d4183def00ba6ee#d8bbc576b66ad93d6a1ef6438d4183def00ba6ee"
+source = "git+https://github.com/webfold-ai/wirefold?rev=28d875794d4541eb952d23984be411348dc3f1c0#28d875794d4541eb952d23984be411348dc3f1c0"
 
 [[package]]
 name = "writeable"

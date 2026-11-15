@@ -46,3 +46,9 @@ verdict-consult = ["dep:wirefold", "dep:reqwest"]
 # `Ptyktos/sentryfold`'s `pii_consult` module — see that module's own doc for why HTTP and not a
 # Cargo dependency on `pii-core`.
 pii-consult = ["dep:wirefold", "dep:reqwest"]
+
+# modelfold (the bench's substrate) depends on guardfold by git URL and rev; the bench also depends on this
+# checkout by path. Without this patch the graph holds two guardfolds (a git one and this one). The patch
+# maps modelfold's git reference onto this checkout.
+[patch."https://github.com/webfold-ai/guardfold"]
+guardfold = { path = "." }
