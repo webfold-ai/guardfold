@@ -29,7 +29,9 @@ description = "Split-conformal admission guard + model-tier switchyard. Zero dep
 [dependencies]
 # Both optional, pulled in ONLY by the `verdict-consult` feature — guard/switchyard themselves stay
 # zero-dependency for every other consumer (modelfold, bedrock, opsfold).
-hashtrinity = { workspace = true, optional = true }
+# wirefold (the renamed hashtrinity codec) for the consult bodies; pinned to the rev ai-gateway uses so the
+# gateway graph carries one wirefold. The bench keeps the archived hashtrinity pin above.
+wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "c03062ef886f16948a2b0ba1c7086c1c0b3da272", default-features = false, features = ["codec", "syntax"], optional = true }
 reqwest = { version = "0.12", features = ["blocking"], optional = true }
 
 [features]
@@ -40,9 +42,9 @@ default = []
 # coupling), so it belongs here rather than duplicated per-consumer, but its real dependencies
 # (hashtrinity, reqwest) have no business being mandatory for a consumer that just wants the
 # admission guard.
-verdict-consult = ["dep:hashtrinity", "dep:reqwest"]
+verdict-consult = ["dep:wirefold", "dep:reqwest"]
 # Same shape as `verdict-consult`: an optional, fail-open HTTP consult, this time with a
 # self-hosted `pii-svc` (github.com/sanguinehost/pii-svc) instead of `verdict`. Ported from
 # `Ptyktos/sentryfold`'s `pii_consult` module — see that module's own doc for why HTTP and not a
 # Cargo dependency on `pii-core`.
-pii-consult = ["dep:hashtrinity", "dep:reqwest"]
+pii-consult = ["dep:wirefold", "dep:reqwest"]

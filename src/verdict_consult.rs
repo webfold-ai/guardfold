@@ -3,7 +3,7 @@
 //! runs. Extracted out of `ai-gateway`'s own hand-copy (2026-09-21) — genuinely generic, no
 //! HTTP-pipeline/config coupling, so any switchyard consumer can use it, not just ai-gateway.
 
-use hashtrinity::codec::syntax::{parse_surface, render_surface, Atom, Surface, SyntaxTerm};
+use wirefold::codec::syntax::{parse_surface, render_surface, Atom, Surface, SyntaxTerm};
 
 /// What the verdict consult decided. Named for the routing action it implies, not for verdict's own
 /// internal verdict names — `Serve` means "no floor raise", `Flagged`/`Deopt` each raise the
@@ -27,10 +27,25 @@ pub struct VerdictResponse {
 /// doesn't parse, a `Bu` term missing the `verdict` key — returns `None`, exactly the same as no
 /// URL being configured. A verdict outage must never turn into a routing outage; it only means the
 /// floor-raising signal is unavailable for this request, not that requests stop being served.
-/// Request/response bodies use hashtrinity's `codec::syntax` (`SyntaxTerm`/`Surface::Json`), not
+/// Request/response bodies use wirefold's `codec::syntax` (the renamed hashtrinity codec) (`SyntaxTerm`/`Surface::Json`), not
 /// serde_json, per this workspace's own convention.
 #[must_use]
 pub fn verdict_consult(url: &str, text: &str) -> Option<VerdictResponse> {
+    verdict_consult_with_timeout(url, text, std::time::Duration::from_millis(DEFAULT_TIMEOUT_MS))
+}
+
+/// The consult's default deadline. A lookup-table verdict service answers well inside it; a
+/// model-backed one (e.g. a classifier on CPU) needs [`verdict_consult_with_timeout`] instead,
+/// otherwise every consult times out and fails open silently.
+pub const DEFAULT_TIMEOUT_MS: u64 = 300;
+
+/// [`verdict_consult`] with a caller-chosen deadline. Same fail-open contract: a timeout is `None`.
+#[must_use]
+pub fn verdict_consult_with_timeout(
+    url: &str,
+    text: &str,
+    timeout: std::time::Duration,
+) -> Option<VerdictResponse> {
     let request_term = SyntaxTerm::Bu(vec![(
         "text".to_string(),
         SyntaxTerm::B(Atom::Str(text.to_string())),
@@ -38,7 +53,7 @@ pub fn verdict_consult(url: &str, text: &str) -> Option<VerdictResponse> {
     let body = render_surface(&request_term, Surface::Json);
 
     let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_millis(300))
+        .timeout(timeout)
         .build()
         .ok()?;
     let response = client
@@ -104,6 +119,28 @@ mod tests {
             verdict_gate_of(&VerdictResponse { verdict: "quantum-maybe".into() }),
             VerdictGate::Deopt
         );
+    }
+
+    #[test]
+    fn verdict_consult_with_timeout_honours_the_deadline() {
+        // A listener that accepts and never answers: the consult must give up at the caller's
+        // deadline (fail open), not hang and not use the 300 ms default.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let _hold = std::thread::spawn(move || {
+            let _conn = listener.accept();
+            std::thread::sleep(std::time::Duration::from_secs(5));
+        });
+        let started = std::time::Instant::now();
+        let out = verdict_consult_with_timeout(
+            &format!("http://{addr}"),
+            "hello",
+            std::time::Duration::from_millis(1500),
+        );
+        let took = started.elapsed();
+        assert!(out.is_none());
+        assert!(took >= std::time::Duration::from_millis(1400), "gave up too early: {took:?}");
+        assert!(took < std::time::Duration::from_millis(4000), "did not honour the deadline: {took:?}");
     }
 
     #[test]
