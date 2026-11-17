@@ -36,9 +36,9 @@ under [Apache-2.0](../../LICENSE).
   workspace-level equivalents live at the parent `guardfold/`
   directory).
 - **Hashtrinity-only I/O** — every `serde_json` reader and writer
-  replaced with `hashtrinity::codec::parse_surface(Surface::Json,…)`
+  replaced with `wirefold::codec::parse_surface(Surface::Json,…)`
   + `render_surface(Surface::Json,…)`. The bench's direct deps
-  are exactly `hashtrinity` + `modelfold` + `guardfold`.
+  are exactly `wirefold` + `modelfold` + `guardfold`.
 - **Live Jev capture** — `scripts/capture_jev.py` added. Falls back
   to `publish_only:arXiv:2609.26550` when `TYPESAFE_API_KEY` is
   unset, so the bench always has a single defensible Jev row.

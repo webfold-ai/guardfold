@@ -47,7 +47,7 @@ apeiron -> guardfold
 | [`Ptyktos/wimse`](https://github.com/Ptyktos/wimse) | Workload Identity for Mesh Services. | Auth-guard primitive is `guardfold::Guard`. |
 | [`Ptyktos/hermes-agent`](https://github.com/Ptyktos/hermes-agent) | Ptyktos' agent runtime. | Frontier/local model routing uses `guardfold::Switchyard`. |
 | [`Ptyktos/sondera-coding-agent-hooks`](https://github.com/Ptyktos/sondera-coding-agent-hooks) | Ptyktos' agent-hooks library. | Per-hook pre/post admission check uses `guardfold`. |
-| [`Ptyktos/json-render`](https://github.com/Ptyktos/json-render) | Ptyktos' universal JSON renderer (the substrate the bench uses for `parse_surface` / `render_surface`). | The bench's hashtrinity dep is sourced from json-render's protocol-validated output. |
+| [`Ptyktos/json-render`](https://github.com/Ptyktos/json-render) | Ptyktos' universal JSON renderer (the substrate the bench uses for `parse_surface` / `render_surface`). | The bench's wirefold dep is sourced from json-render's protocol-validated output. |
 | [`Ptyktos/sdirstat`](https://github.com/Ptyktos/sdirstat) | A disk-usage analyser. | N/A to `guardfold`'s logic, but Ptyktos-wide internal tool. |
 | [`Ptyktos/wimse`](https://github.com/Ptyktos/wimse), [`Ptyktos/winget-pkgs`](https://github.com/Ptyktos/winget-pkgs), [`Ptyktos/youtube-transcript-search`](https://github.com/Ptyktos/youtube-transcript-search), [`Ptyktos/arxiv-search`](https://github.com/Ptyktos/arxiv-search) | Adjacent Ptyktos services (research / build tooling / ingest) | N/A directly. |
 | [`Ptyktos/openvid`](https://github.com/Ptyktos/openvid), [`Ptyktos/tab_counts`](https://github.com/Ptyktos/tab_counts) | Adjacent Ptyktos services | N/A directly. |
@@ -85,7 +85,7 @@ Three reasons:
    `bedrock` / `bedrock-fix` / `ai-gateway` need a heads-up. The
    release workflow's `version-bump` job notifies them via
    `caretaker` (Ptyktos-wide).
-3. **CVE response.** When a CVE lands in `hashtrinity` /
+3. **CVE response.** When a CVE lands in `wirefold` /
    `serde` / any dep `guardfold` shares with the consumers, the
    `SECURITY.md` policy at this repo's root calls out the consumer
    list and the response time. This page is the canonical

@@ -45,7 +45,7 @@ If you add a new capture script:
 - It must output `splits/<name>/<backend>_outputs.jsonl` (one
   record per test row) and `splits/<name>/<backend>_summary.json`
   (per-split accuracy / mean_conf / wall_secs).
-- The Rust consumer must read it via the hashtrinity codec
+- The Rust consumer must read it via the wirefold codec
   (not `serde_json`); the `laya_backend.rs::read_laya_outputs`
   function is the template.
 

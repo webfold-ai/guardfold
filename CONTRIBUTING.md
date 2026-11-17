@@ -22,7 +22,7 @@ cargo test --release
 ```
 
 The library crate (`src/`) is zero-deps. The bench member
-(`benches/jev-as-judge/`) pulls in `hashtrinity` + `modelfold` for
+(`benches/jev-as-judge/`) pulls in `wirefold` + `modelfold` for
 the comparability harness; do not add non-test deps to the
 library crate without a `[features]` gate.
 
@@ -51,7 +51,7 @@ Conventional Commits, scoped to the affected crate:
 Examples:
 ```
 guard: fix Guard::admit to clamp α to (0, 1000) when out of range
-bench: rewrite cases.ndjson in hashtrinity codec
+bench: rewrite cases.ndjson in wirefold codec
 ci: release workflow tags `v*` and publishes to crates.io
 ```
 

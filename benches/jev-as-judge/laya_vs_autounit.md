@@ -4,7 +4,7 @@
 Laya is captured by `scripts/capture_laya.py` (one-shot Python that runs
 Laya's Router.predict on every JEV-bench test row and saves the
 decisions). The Rust bench consumes the captured NDJSON with
-hashtrinity's codec — no Python in the binary, no reqwest, no
+wirefold's codec — no Python in the binary, no reqwest, no
 HF access.
 
 

@@ -14,7 +14,7 @@ The bench's `Cargo.toml` lists these path-deps:
 |---|---|---|
 | `../../../modelfold` | Substrate — provides `modelfold::auto::AutoUnit` (closed-form GBM distillation). | Drift detector checks `--baseline report.json`; bumps break the captured numbers. |
 | `../..` (= the `guardfold/` parent) | The headline substrate — `guardfold::Guard::calibrate`. | guardfold-direct numbers move with the substrate. |
-| `hashtrinity` (git ref) | The I/O codec — `parse_surface` / `render_surface`. | Protocol-level breaking changes invalidate `split JSONL` and `cases.ndjson` captures. |
+| `wirefold` (git ref) | The I/O codec — `parse_surface` / `render_surface`. | Protocol-level breaking changes invalidate `split JSONL` and `cases.ndjson` captures. |
 
 ## What this bench measures against
 
@@ -41,7 +41,7 @@ The bench's `Cargo.toml` lists these path-deps:
   Ptyktos' maintenance control plane. Audits the bench's deps
   on every CI run; routes dep-bump PRs.
 - [`Ptyktos/json-render`](https://github.com/Ptyktos/json-render) —
-  the I/O protocol the bench uses via `hashtrinity`.
+  the I/O protocol the bench uses via `wirefold`.
 
 ## Tasmanian-Cloud side (infrastructure)
 

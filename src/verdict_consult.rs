@@ -27,11 +27,15 @@ pub struct VerdictResponse {
 /// doesn't parse, a `Bu` term missing the `verdict` key — returns `None`, exactly the same as no
 /// URL being configured. A verdict outage must never turn into a routing outage; it only means the
 /// floor-raising signal is unavailable for this request, not that requests stop being served.
-/// Request/response bodies use wirefold's `codec::syntax` (the renamed hashtrinity codec) (`SyntaxTerm`/`Surface::Json`), not
+/// Request/response bodies use wirefold's `codec::syntax` (`SyntaxTerm`/`Surface::Json`), not
 /// serde_json, per this workspace's own convention.
 #[must_use]
 pub fn verdict_consult(url: &str, text: &str) -> Option<VerdictResponse> {
-    verdict_consult_with_timeout(url, text, std::time::Duration::from_millis(DEFAULT_TIMEOUT_MS))
+    verdict_consult_with_timeout(
+        url,
+        text,
+        std::time::Duration::from_millis(DEFAULT_TIMEOUT_MS),
+    )
 }
 
 /// The consult's default deadline. A lookup-table verdict service answers well inside it; a
@@ -100,15 +104,21 @@ mod tests {
     #[test]
     fn verdict_gate_of_maps_known_verdicts() {
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "serve".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "serve".into()
+            }),
             VerdictGate::Serve
         );
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "flagged".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "flagged".into()
+            }),
             VerdictGate::Flagged
         );
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "deopt".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "deopt".into()
+            }),
             VerdictGate::Deopt
         );
     }
@@ -116,7 +126,9 @@ mod tests {
     #[test]
     fn verdict_gate_of_fails_safe_on_unknown_verdict() {
         assert_eq!(
-            verdict_gate_of(&VerdictResponse { verdict: "quantum-maybe".into() }),
+            verdict_gate_of(&VerdictResponse {
+                verdict: "quantum-maybe".into()
+            }),
             VerdictGate::Deopt
         );
     }
@@ -139,8 +151,14 @@ mod tests {
         );
         let took = started.elapsed();
         assert!(out.is_none());
-        assert!(took >= std::time::Duration::from_millis(1400), "gave up too early: {took:?}");
-        assert!(took < std::time::Duration::from_millis(4000), "did not honour the deadline: {took:?}");
+        assert!(
+            took >= std::time::Duration::from_millis(1400),
+            "gave up too early: {took:?}"
+        );
+        assert!(
+            took < std::time::Duration::from_millis(4000),
+            "did not honour the deadline: {took:?}"
+        );
     }
 
     #[test]

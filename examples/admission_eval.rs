@@ -34,8 +34,16 @@ fn main() {
         .filter_map(|l| l.split_once('\t'))
         .map(|(label, text)| (label.to_string(), text.to_string()))
         .collect();
-    let in_dist: Vec<Sketch> = heldout.iter().filter(|(l, _)| l == "small").map(|(_, t)| Sketch::of(t)).collect();
-    let out_dist: Vec<Sketch> = heldout.iter().filter(|(l, _)| l != "small").map(|(_, t)| Sketch::of(t)).collect();
+    let in_dist: Vec<Sketch> = heldout
+        .iter()
+        .filter(|(l, _)| l == "small")
+        .map(|(_, t)| Sketch::of(t))
+        .collect();
+    let out_dist: Vec<Sketch> = heldout
+        .iter()
+        .filter(|(l, _)| l != "small")
+        .map(|(_, t)| Sketch::of(t))
+        .collect();
     println!(
         "witnesses={} held_out_in_distribution={} held_out_out_of_distribution={}",
         witnesses.len(),
@@ -45,7 +53,9 @@ fn main() {
     println!("alpha_milli target_coverage admitted_in_dist admitted_out_of_dist threshold");
     for alpha in [50u32, 100, 200] {
         let guard = Guard::calibrate(witnesses.iter().map(|t| Sketch::of(t)).collect(), alpha);
-        let rate = |xs: &[Sketch]| xs.iter().filter(|s| guard.admits(s)).count() as f64 / xs.len().max(1) as f64;
+        let rate = |xs: &[Sketch]| {
+            xs.iter().filter(|s| guard.admits(s)).count() as f64 / xs.len().max(1) as f64
+        };
         println!(
             "{alpha} {:.3} {:.3} {:.3} {:.4}",
             1.0 - f64::from(alpha) / 1000.0,
@@ -59,9 +69,15 @@ fn main() {
     reversed.reverse();
     let a = Guard::calibrate(witnesses.iter().map(|t| Sketch::of(t)).collect(), 100);
     let b = Guard::calibrate(reversed, 100);
-    let same = in_dist.iter().chain(out_dist.iter()).all(|s| a.admits(s) == b.admits(s));
+    let same = in_dist
+        .iter()
+        .chain(out_dist.iter())
+        .all(|s| a.admits(s) == b.admits(s));
     println!("control_order_invariant={same}");
     let empty = Guard::calibrate(Vec::new(), 100);
-    let admits_any = in_dist.iter().chain(out_dist.iter()).any(|s| empty.admits(s));
+    let admits_any = in_dist
+        .iter()
+        .chain(out_dist.iter())
+        .any(|s| empty.admits(s));
     println!("control_empty_guard_admits_nothing={}", !admits_any);
 }

@@ -21,10 +21,10 @@ under the [Apache-2.0](./LICENSE) license.
 - **`verdict_consult` feature** (renamed from `tim_consult`) — opt-in
   HTTP consult with a self-hosted `verdict` decision service that can raise
   (never lower) a `Switchyard`'s tier floor before `route` runs. Pulls
-  `hashtrinity` + `reqwest` only when enabled.
+  `wirefold` + `reqwest` only when enabled.
 - **Workspace cargo project** — `guardfold/` is now a Cargo workspace with
   the `guardfold` library crate and the `benches/jev-as-judge` bench
-  crate as members. Path-deps to modelfold (substrate) + hashtrinity
+  crate as members. Path-deps to modelfold (substrate) + wirefold
   (codec) only; the library crate's own `default` feature is still
   zero-deps.
 

@@ -21,16 +21,14 @@ use std::fs;
 use std::path::Path;
 
 use guardfold::guard::{fnv1a32, Guard, Sketch};
-use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
-use hashtrinity::codec::{parse_surface, render_surface, Surface};
+use wirefold::codec::syntax::{Atom, SyntaxTerm};
+use wirefold::codec::{parse_surface, Surface};
 
 use crate::laya_backend::LayaCase;
-use crate::run_eval::{
-    jf, jstr, per_class_metrics, ht_arr, ht_null, ht_num, ht_obj, ht_str, render_json,
-    SplitResult,
-};
+use crate::run_eval::{ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, SplitResult};
 
 /// One witness row ingested as the stand-alone guard's reference set.
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 fn witness_sketches(witnesses: &[(String, usize)]) -> Vec<Sketch> {
     witnesses.iter().map(|(t, _)| Sketch::of(t)).collect()
 }
@@ -46,7 +44,10 @@ pub fn calibrate_guard<S>(witnesses: &[(S, usize)], alpha_milli: u32) -> Guard
 where
     S: AsRef<str>,
 {
-    let sket: Vec<Sketch> = witnesses.iter().map(|(t, _)| Sketch::of(t.as_ref())).collect();
+    let sket: Vec<Sketch> = witnesses
+        .iter()
+        .map(|(t, _)| Sketch::of(t.as_ref()))
+        .collect();
     Guard::calibrate(sket, alpha_milli)
 }
 
@@ -100,9 +101,8 @@ pub fn guardfold_split_result(
         *class_counts.entry(*c).or_insert(0) += 1;
     }
     let total_witnesses = witnesses.len().max(1);
-    let class_prior = |c: usize| -> f64 {
-        *class_counts.get(&c).unwrap_or(&0) as f64 / total_witnesses as f64
-    };
+    let class_prior =
+        |c: usize| -> f64 { *class_counts.get(&c).unwrap_or(&0) as f64 / total_witnesses as f64 };
 
     for (text, gold) in test_rows {
         let sketch = sketch_of(text);
@@ -206,11 +206,7 @@ pub fn guardfold_split_result(
 /// is computed against the held witness set. Returns `(admitted,
 /// distance)` where `admitted = guard.admit(sketch)` is the canonical
 /// decision.
-fn guard_distance(
-    guard: &Guard,
-    sketch: &Sketch,
-    _witness_sketches: &[Sketch],
-) -> (bool, f64) {
+fn guard_distance(guard: &Guard, sketch: &Sketch, _witness_sketches: &[Sketch]) -> (bool, f64) {
     // The guard's exposed distance to the closest witness is the
     // 1 - Jaccard similarity. We round to the witness set the guard
     // itself holds (it's calibrated on the witness set passed in).
@@ -267,7 +263,7 @@ fn jaccard_to(test_sketch: &Sketch, witness_text: &str) -> f64 {
     }
 }
 
-/// Read laya_outputs.jsonl — same hashtrinity-only parse, but the
+/// Read laya_outputs.jsonl — same wirefold-only parse, but the
 /// schema here is the one the laya capture already wrote. Used by the
 /// guardfold backend to know which test rows to score on its own
 /// substrate.
@@ -279,8 +275,7 @@ pub fn read_test_rows(path: &Path) -> Result<Vec<(String, usize)>, String> {
         if line.is_empty() {
             continue;
         }
-        let term = parse_surface(Surface::Json, line)
-            .map_err(|e| format!("parse: {e:?}"))?;
+        let term = parse_surface(Surface::Json, line).map_err(|e| format!("parse: {e:?}"))?;
         let text = jf(&term, "text").and_then(jstr).unwrap_or_default();
         let gold = jf(&term, "gold")
             .and_then(|t| match t {
@@ -295,6 +290,7 @@ pub fn read_test_rows(path: &Path) -> Result<Vec<(String, usize)>, String> {
 
 /// Read LayaCase from a laya_outputs.jsonl line (for compatibility
 /// with the existing laya_backend's read function re-export).
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub fn read_laya_cases(path: &Path) -> Result<Vec<LayaCase>, String> {
     crate::laya_backend::read_laya_outputs(path)
 }

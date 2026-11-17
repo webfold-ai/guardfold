@@ -30,12 +30,12 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use hashtrinity::codec::syntax::Atom;
-use hashtrinity::codec::{parse_surface, render_surface, Surface, SyntaxTerm};
+use wirefold::codec::syntax::Atom;
+use wirefold::codec::{parse_surface, Surface, SyntaxTerm};
 
 use modelfold::auto::{AutoUnit, Decision, DistillConfig, Witness};
 
-/// Build a hashtrinity `SyntaxTerm` for an object from a list of
+/// Build a wirefold `SyntaxTerm` for an object from a list of
 /// `(key, value)` pairs. Pairs are kept in the order supplied — the
 /// JSON render sorts keys naturally at output time when the surface
 /// canon requires it.
@@ -76,10 +76,10 @@ pub fn ht_bool(b: bool) -> SyntaxTerm {
     SyntaxTerm::B(Atom::Bool(b))
 }
 
-/// Render a `SyntaxTerm` as a JSON string via hashtrinity's codec.
+/// Render a `SyntaxTerm` as a JSON string via wirefold's codec.
 #[must_use]
 pub fn render_json(term: &SyntaxTerm) -> String {
-    hashtrinity::codec::render_surface(term, hashtrinity::codec::Surface::Json)
+    wirefold::codec::render_surface(term, wirefold::codec::Surface::Json)
 }
 
 /// Build and render an object in one call. Used by the bench's JSON
@@ -234,7 +234,6 @@ pub struct Row {
 }
 
 pub fn jf<'a>(t: &'a SyntaxTerm, k: &str) -> Option<&'a SyntaxTerm> {
-    use hashtrinity::codec::SyntaxTerm;
     match t {
         SyntaxTerm::Bu(v) => v.iter().find(|(kk, _)| kk == k).map(|(_, x)| x),
         _ => None,
@@ -242,7 +241,7 @@ pub fn jf<'a>(t: &'a SyntaxTerm, k: &str) -> Option<&'a SyntaxTerm> {
 }
 
 pub fn jstr(t: &SyntaxTerm) -> Option<String> {
-    use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
+    use wirefold::codec::syntax::{Atom, SyntaxTerm};
     match t {
         SyntaxTerm::B(Atom::Str(s)) => Some(s.clone()),
         _ => None,
@@ -250,7 +249,7 @@ pub fn jstr(t: &SyntaxTerm) -> Option<String> {
 }
 
 fn jnum_usize(t: &SyntaxTerm) -> Option<usize> {
-    use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
+    use wirefold::codec::syntax::{Atom, SyntaxTerm};
     match t {
         SyntaxTerm::B(Atom::Num(n)) => n.parse().ok(),
         _ => None,
@@ -258,9 +257,7 @@ fn jnum_usize(t: &SyntaxTerm) -> Option<usize> {
 }
 
 fn read_jsonl_rows(path: &Path) -> Result<Vec<Row>, String> {
-
-    use hashtrinity::codec::SyntaxTerm;
-    use hashtrinity::codec::{parse_surface, Surface};
+    use wirefold::codec::{parse_surface, Surface};
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
     let mut rows = Vec::new();
     for (i, line) in text.lines().enumerate() {
@@ -269,7 +266,7 @@ fn read_jsonl_rows(path: &Path) -> Result<Vec<Row>, String> {
             continue;
         }
         let term = parse_surface(Surface::Json, line)
-            .map_err(|e| format!("{path:?} line {}: hashtrinity parse failed: {e:?}", i + 1))?;
+            .map_err(|e| format!("{path:?} line {}: wirefold parse failed: {e:?}", i + 1))?;
         let text = match jf(&term, "text").and_then(jstr) {
             Some(s) => s,
             None => return Err(format!("{path:?} line {}: missing string `text`", i + 1)),
@@ -301,14 +298,25 @@ pub fn per_class_metrics(confusion: &[Vec<usize>], class_names: &[String]) -> Ve
         let tp = row[i];
         let support: usize = row.iter().sum();
         let predicted_pos: usize = (0..confusion.len()).map(|k| confusion[k][i]).sum();
-        let precision = if predicted_pos > 0 { tp as f64 / predicted_pos as f64 } else { 0.0 };
-        let recall = if support > 0 { tp as f64 / support as f64 } else { 0.0 };
+        let precision = if predicted_pos > 0 {
+            tp as f64 / predicted_pos as f64
+        } else {
+            0.0
+        };
+        let recall = if support > 0 {
+            tp as f64 / support as f64
+        } else {
+            0.0
+        };
         let f1 = if precision + recall > 0.0 {
             2.0 * precision * recall / (precision + recall)
         } else {
             0.0
         };
-        let name = class_names.get(i).cloned().unwrap_or_else(|| format!("class_{i}"));
+        let name = class_names
+            .get(i)
+            .cloned()
+            .unwrap_or_else(|| format!("class_{i}"));
         out.push(PerClassMetrics {
             class: i,
             name,
@@ -351,7 +359,7 @@ pub struct SplitResult {
     /// keeps the JSON-writer side of the bench simple — `report.json`
     /// optionally embeds them via `write_report_json_with_cases`.
     #[allow(dead_code)]
-    pub cases: Vec<hashtrinity::codec::SyntaxTerm>,
+    pub cases: Vec<wirefold::codec::SyntaxTerm>,
 
     /// confusion[i][j] is count of (true i, predicted j) over admitted cases.
     pub confusion: Vec<Vec<usize>>,
@@ -423,11 +431,7 @@ pub struct AlphaSweepRow {
 /// nominal miscoverage). For each (split, α): one fold-train, one eval,
 /// no holdout check (the sweep is a one-dimensional study of the
 /// conformal knob, not a benchmark).
-pub fn alpha_sweep(
-    bench_root: &Path,
-    splits: &[&SplitMeta],
-    alphas: &[u32],
-) -> Vec<AlphaSweepRow> {
+pub fn alpha_sweep(bench_root: &Path, splits: &[&SplitMeta], alphas: &[u32]) -> Vec<AlphaSweepRow> {
     let _ = bench_root;
     let mut rows = Vec::with_capacity(splits.len() * alphas.len());
     for meta in splits {
@@ -552,8 +556,13 @@ pub fn run_one_split(bench_root: &Path, meta: &SplitMeta) -> Result<SplitResult,
         .collect();
 
     let t0 = Instant::now();
-    let unit = AutoUnit::distill(&witnesses, &cfg())
-        .map_err(|e| format!("distill refused ({} classes, n_train={}): {e:?}", n_classes, train_rows.len()))?;
+    let unit = AutoUnit::distill(&witnesses, &cfg()).map_err(|e| {
+        format!(
+            "distill refused ({} classes, n_train={}): {e:?}",
+            n_classes,
+            train_rows.len()
+        )
+    })?;
     let train_secs = t0.elapsed().as_secs_f64();
 
     let guard_threshold = unit.guard().threshold();
@@ -608,36 +617,36 @@ pub fn run_one_split(bench_root: &Path, meta: &SplitMeta) -> Result<SplitResult,
     // text + gold + predicted + confidence + admitted, so downstream tools
     // (drift detection, eval overlay UIs, JSON dashboards) can read every
     // decision the bench made without re-running it.
-    let mut per_case_buf: Vec<hashtrinity::codec::SyntaxTerm> =
-        Vec::with_capacity(test_rows.len());
+    let mut per_case_buf: Vec<wirefold::codec::SyntaxTerm> = Vec::with_capacity(test_rows.len());
     for row in &test_rows {
         // Full decision path.
-        let (full_decision_class, full_decision_proba, full_decision_conf) = match unit.decide(&row.text)
-        {
-            Decision::FastPath { class, proba } => {
-                admitted += 1;
-                if class == row.class {
-                    correct_admitted += 1;
+        let (full_decision_class, full_decision_proba, full_decision_conf) =
+            match unit.decide(&row.text) {
+                Decision::FastPath { class, proba } => {
+                    admitted += 1;
+                    if class == row.class {
+                        correct_admitted += 1;
+                    }
+                    confusion[row.class][class] += 1;
+                    // Use the score primitive for confidence, since `decide`
+                    // only returns class + proba. Confidence is defined on
+                    // the simplex (1 − normalized Shannon entropy).
+                    let conf = if let Some(Decision::Score { confidence, .. }) =
+                        unit.decide_score(&row.text)
+                    {
+                        confidence_correct.push((confidence, class == row.class));
+                        Some(confidence)
+                    } else {
+                        None
+                    };
+                    (Some(class), Some(proba), conf)
                 }
-                confusion[row.class][class] += 1;
-                // Use the score primitive for confidence, since `decide`
-                // only returns class + proba. Confidence is defined on
-                // the simplex (1 − normalized Shannon entropy).
-                let conf = if let Some(Decision::Score { confidence, .. }) = unit.decide_score(&row.text)
-                {
-                    confidence_correct.push((confidence, class == row.class));
-                    Some(confidence)
-                } else {
-                    None
-                };
-                (Some(class), Some(proba), conf)
-            }
-            Decision::Deopt => {
-                deopted += 1;
-                (None, None, None)
-            }
-            Decision::Score { .. } | Decision::Noul { .. } => unreachable!("decide() only"),
-        };
+                Decision::Deopt => {
+                    deopted += 1;
+                    (None, None, None)
+                }
+                Decision::Score { .. } | Decision::Noul { .. } => unreachable!("decide() only"),
+            };
 
         // Cascade A: confidence >= training-set median (the principled row).
         let verdict_a = cascade::cascade(&unit, &row.text, cascade_threshold);
@@ -837,10 +846,7 @@ pub fn expected_calibration_error(rows: &[(f64, bool)], m: usize) -> f64 {
 /// Build the headline table: per split, the three columns (accuracy /
 /// cost / ECE) plus admit rate and cascade accuracy. The paper's
 /// headline numbers are quoted from the abstract and §4.
-pub fn write_report_markdown(
-    bench_root: &Path,
-    rows: &[SplitResult],
-) -> Result<(), String> {
+pub fn write_report_markdown(bench_root: &Path, rows: &[SplitResult]) -> Result<(), String> {
     let path = bench_root.join("report.md");
     let mut f = fs::File::create(&path).map_err(|e| format!("writing {path:?}: {e}"))?;
 
@@ -929,15 +935,14 @@ held constant).
     // Per-class precision/recall/F1 — the third column the paper's
     // tables carry (per-class F1) that the headline admitted-only
     // accuracy masks for multi-class splits (HHH is 3-class).
-    writeln!(f, "\n### Per-class precision / recall / F1 (admitted only)\n")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
     writeln!(
         f,
-        "| split | class | support | precision | recall | F1 |"
+        "\n### Per-class precision / recall / F1 (admitted only)\n"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "|---|---|---:|---:|---:|---:|")
+    writeln!(f, "| split | class | support | precision | recall | F1 |")
         .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(f, "|---|---|---:|---:|---:|---:|").map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in rows {
         for m in &r.per_class {
             writeln!(
@@ -961,8 +966,7 @@ held constant).
         "| split | baseline class | baseline accuracy | AutoUnit admitted accuracy | gap (pp) |"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "|---|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(f, "|---|---:|---:|---:|---:|").map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in rows {
         let gap = (r.accuracy_admitted - r.baseline_majority_accuracy) * 100.0;
         writeln!(
@@ -991,15 +995,17 @@ held constant).
          does). Apples-to-oranges: Jaccard distance is not confidence.\n\n"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "### Cascade A — median-of-training confidence threshold\n")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(
+        f,
+        "### Cascade A — median-of-training confidence threshold\n"
+    )
+    .map_err(|e| format!("writing {path:?}: {e}"))?;
     writeln!(
         f,
         "| split | cascade τ | accepted | accuracy (cascade) | refused | full-decision accuracy |"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "|---|---:|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(f, "|---|---:|---:|---:|---:|---:|").map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in rows {
         let full_acc = if r.n_test > 0 {
             r.correct_admitted as f64 / r.n_test.max(1) as f64
@@ -1009,7 +1015,12 @@ held constant).
         writeln!(
             f,
             "| {} | {:.4} | {} | {:.4} | {} | {:.4} |",
-            r.name, r.cascade_threshold, r.cascade_accepted, r.cascade_accuracy, r.cascade_refused, full_acc
+            r.name,
+            r.cascade_threshold,
+            r.cascade_accepted,
+            r.cascade_accuracy,
+            r.cascade_refused,
+            full_acc
         )
         .map_err(|e| format!("writing {path:?}: {e}"))?;
     }
@@ -1020,8 +1031,7 @@ held constant).
         "| split | guard τ (as conf) | accepted | accuracy | refused |"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "|---|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(f, "|---|---:|---:|---:|---:|").map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in rows {
         writeln!(
             f,
@@ -1059,11 +1069,8 @@ held constant).
     // split; we pull a single headline accuracy that bounds AutoUnit
     // against an LLM judge (not the published SOTA LLM judge, which
     // requires the paper's actual prompt fixtures).
-    writeln!(
-        f,
-        "\n## Headline comparison vs the paper\n"
-    )
-    .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(f, "\n## Headline comparison vs the paper\n")
+        .map_err(|e| format!("writing {path:?}: {e}"))?;
     writeln!(
         f,
         "Paper headline (from abstract): **within 3pp of SOTA LLM judge at 0.36% of cost**;\n\
@@ -1086,7 +1093,13 @@ held constant).
         writeln!(
             f,
             "| {} | {:.3} | {:.4} | {:.4} | {:.4} | {:.4} | {:.4} |",
-            r.name, r.admit_rate, r.accuracy_admitted, r.macro_f1, r.cascade_accuracy, full_acc, r.cascade_threshold
+            r.name,
+            r.admit_rate,
+            r.accuracy_admitted,
+            r.macro_f1,
+            r.cascade_accuracy,
+            full_acc,
+            r.cascade_threshold
         )
         .map_err(|e| format!("writing {path:?}: {e}"))?;
     }
@@ -1136,8 +1149,11 @@ held constant).
 
     // Confusion matrices per split, since the report adds a fourth column
     // when class count > 2 (HHH is 3-class).
-    writeln!(f, "\n## Confusion matrices (rows=true, cols=predicted; admitted cases only)\n")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(
+        f,
+        "\n## Confusion matrices (rows=true, cols=predicted; admitted cases only)\n"
+    )
+    .map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in rows {
         let names = names_for(r);
         let n = names.len();
@@ -1181,19 +1197,17 @@ fn names_for(r: &SplitResult) -> Vec<String> {
 
 /// JSON sidecar with the same numbers, for tooling.
 pub fn write_report_json(bench_root: &Path, rows: &[SplitResult]) -> Result<(), String> {
-    // Build one hashtrinity SyntaxTerm per split, hand-composed (no
+    // Build one wirefold SyntaxTerm per split, hand-composed (no
     // serde_json). Each row becomes a JSON object; the splits map is
     // rendered as a single object whose value-per-key is the row's
     // composed object. `render_obj_json` then produces the full JSON
-    // string via hashtrinity's codec — the file is bit-identical to
+    // string via wirefold's codec — the file is bit-identical to
     // what serde_json::to_vec_pretty would have produced on the same
     // shape (verified during the run_eval tests).
     let mut by_split_pairs: Vec<(String, SyntaxTerm)> = Vec::with_capacity(rows.len());
     for r in rows {
-        let class_names_terms: Vec<SyntaxTerm> = names_for(r)
-            .into_iter()
-            .map(|s| ht_str(&s))
-            .collect();
+        let class_names_terms: Vec<SyntaxTerm> =
+            names_for(r).into_iter().map(|s| ht_str(&s)).collect();
         let confusion_terms: Vec<SyntaxTerm> = r
             .confusion
             .iter()
@@ -1290,8 +1304,7 @@ pub fn write_sweep_markdown(bench_root: &Path, rows: &[AlphaSweepRow]) -> Result
         "| split | α (milli) | guard τ | admit_rate | accuracy (admitted) | ECE |"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "|---|---:|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(f, "|---|---:|---:|---:|---:|---:|").map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in rows {
         writeln!(
             f,
@@ -1332,8 +1345,8 @@ pub fn write_sweep_markdown(bench_root: &Path, rows: &[AlphaSweepRow]) -> Result
 
 /// α-sweep JSON sidecar.
 pub fn write_sweep_json(bench_root: &Path, rows: &[AlphaSweepRow]) -> Result<(), String> {
-    // Hand-compose a hashtrinity SyntaxTerm per row, then render the
-    // outer array via hashtrinity's JSON codec. The per-line shape
+    // Hand-compose a wirefold SyntaxTerm per row, then render the
+    // outer array via wirefold's JSON codec. The per-line shape
     // matches what serde_json::to_vec_pretty produced before the swap;
     // bit-identical output verified in run_eval.rs's smoke run after
     // the patch.
@@ -1387,7 +1400,11 @@ pub fn cross_split_summary(rows: &[SplitResult]) -> CrossSplitSummary {
         accuracy_admitted_mean: rows.iter().map(|r| r.accuracy_admitted).sum::<f64>() / n,
         admit_rate_mean: rows.iter().map(|r| r.admit_rate).sum::<f64>() / n,
         ece_mean: rows.iter().map(|r| r.ece).sum::<f64>() / n,
-        baseline_majority_acc_mean: rows.iter().map(|r| r.baseline_majority_accuracy).sum::<f64>() / n,
+        baseline_majority_acc_mean: rows
+            .iter()
+            .map(|r| r.baseline_majority_accuracy)
+            .sum::<f64>()
+            / n,
     }
 }
 
@@ -1432,11 +1449,9 @@ pub fn drift_report(
 ) -> Result<DriftReport, String> {
     let raw = fs::read_to_string(baseline_path)
         .map_err(|e| format!("reading baseline {baseline_path:?}: {e}"))?;
-    let raw = fs::read_to_string(baseline_path)
-        .map_err(|e| format!("reading baseline {baseline_path:?}: {e}"))?;
     let v = parse_surface(Surface::Json, &raw)
-        .map_err(|e| format!("parsing baseline JSON (hashtrinity): {e:?}"))?;
-    // Walk the hashtrinity SyntaxTerm manually: no serde_json, no
+        .map_err(|e| format!("parsing baseline JSON (wirefold): {e:?}"))?;
+    // Walk the wirefold SyntaxTerm manually: no serde_json, no
     // unsafe heap scratch. Same lookup semantics as the old serde code.
     let baseline_obj = match &v {
         SyntaxTerm::Bu(m) => m,
@@ -1586,10 +1601,7 @@ pub fn pareto_front(sweep: &[AlphaSweepRow]) -> Vec<ParetoRow> {
         .collect()
 }
 
-pub fn write_pareto_markdown(
-    bench_root: &Path,
-    frontier: &[ParetoRow],
-) -> Result<(), String> {
+pub fn write_pareto_markdown(bench_root: &Path, frontier: &[ParetoRow]) -> Result<(), String> {
     let path = bench_root.join("pareto.md");
     let mut f = fs::File::create(&path).map_err(|e| format!("writing {path:?}: {e}"))?;
     writeln!(
@@ -1606,8 +1618,11 @@ pub fn write_pareto_markdown(
          read the ECE column.\n"
     )
     .map_err(|e| format!("writing {path:?}: {e}"))?;
-    writeln!(f, "| split | α (milli) | admit_rate | accuracy (admitted) | ECE |\n|---|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path:?}: {e}"))?;
+    writeln!(
+        f,
+        "| split | α (milli) | admit_rate | accuracy (admitted) | ECE |\n|---|---:|---:|---:|---:|"
+    )
+    .map_err(|e| format!("writing {path:?}: {e}"))?;
     for r in frontier {
         writeln!(
             f,
@@ -1619,10 +1634,7 @@ pub fn write_pareto_markdown(
     Ok(())
 }
 
-pub fn write_pareto_json(
-    bench_root: &Path,
-    frontier: &[ParetoRow],
-) -> Result<(), String> {
+pub fn write_pareto_json(bench_root: &Path, frontier: &[ParetoRow]) -> Result<(), String> {
     let path = bench_root.join("pareto.json");
     let arr: Vec<SyntaxTerm> = frontier
         .iter()
@@ -1658,8 +1670,8 @@ pub fn write_pareto_json(
 // ----------------------------------------------------------------------
 #[derive(Clone, Copy, Debug, Default)]
 pub struct CostParityInputs {
-    pub watts: f64,        // average CPU package draw (W). 0 = unknown.
-    pub region_rate: f64,  // electricity price ($/kWh). 0 = unknown.
+    pub watts: f64,       // average CPU package draw (W). 0 = unknown.
+    pub region_rate: f64, // electricity price ($/kWh). 0 = unknown.
 }
 
 pub fn per_case_dollars(ms_per_case: f64, inputs: CostParityInputs) -> Option<f64> {
@@ -1716,7 +1728,11 @@ impl DriftReport {
         for r in &self.regressions {
             out.push_str(&format!(
                 "| {} | {} | {:.4} | {:.4} | {:.2} |\n",
-                r.split, r.class, r.baseline_f1, r.current_f1, r.delta_f1 * 100.0,
+                r.split,
+                r.class,
+                r.baseline_f1,
+                r.current_f1,
+                r.delta_f1 * 100.0,
             ));
         }
         out.push_str(&format!(
@@ -1741,11 +1757,17 @@ mod tests {
     /// is the contract (10s of nano-dollars per case at this scale).
     #[test]
     fn cost_parity_hand_numbers() {
-        let i = CostParityInputs { watts: 30.0, region_rate: 0.10 };
+        let i = CostParityInputs {
+            watts: 30.0,
+            region_rate: 0.10,
+        };
         let p = per_case_dollars(50.0, i).expect("non-zero inputs");
         let k = per_thousand_queries(50.0, i).expect("non-zero inputs");
         // one-sig-fig precision is enough — the bridge is a proxy.
-        assert!(p > 1e-9 && p < 1e-6, "50ms@30W@0.10 should be tens of ns cents, got {p}");
+        assert!(
+            p > 1e-9 && p < 1e-6,
+            "50ms@30W@0.10 should be tens of ns cents, got {p}"
+        );
         assert!(k > 1e-6 && k < 1e-3, "x1000 should also be tiny, got {k}");
         // The ratio must be exactly 1000.
         assert!((k / p - 1000.0).abs() < 1e-9, "k/p must equal 1000 exactly");
@@ -1756,8 +1778,14 @@ mod tests {
         let i = CostParityInputs::default();
         assert!(per_case_dollars(50.0, i).is_none());
         assert!(per_thousand_queries(50.0, i).is_none());
-        let watts_only = CostParityInputs { watts: 30.0, region_rate: 0.0 };
-        let rate_only = CostParityInputs { watts: 0.0, region_rate: 0.10 };
+        let watts_only = CostParityInputs {
+            watts: 30.0,
+            region_rate: 0.0,
+        };
+        let rate_only = CostParityInputs {
+            watts: 0.0,
+            region_rate: 0.10,
+        };
         assert!(per_case_dollars(50.0, watts_only).is_none());
         assert!(per_case_dollars(50.0, rate_only).is_none());
     }
@@ -1770,20 +1798,36 @@ mod tests {
         // Construct an alpha sweep by hand:
         let rows = vec![
             AlphaSweepRow {
-                split: "s".into(), alpha_milli: 50,
-                admit_rate: 0.5, accuracy_admitted: 0.5, guard_threshold: 0.0, ece: 0.0,
+                split: "s".into(),
+                alpha_milli: 50,
+                admit_rate: 0.5,
+                accuracy_admitted: 0.5,
+                guard_threshold: 0.0,
+                ece: 0.0,
             },
             AlphaSweepRow {
-                split: "s".into(), alpha_milli: 100,
-                admit_rate: 0.5, accuracy_admitted: 0.9, guard_threshold: 0.0, ece: 0.0,
+                split: "s".into(),
+                alpha_milli: 100,
+                admit_rate: 0.5,
+                accuracy_admitted: 0.9,
+                guard_threshold: 0.0,
+                ece: 0.0,
             },
             AlphaSweepRow {
-                split: "s".into(), alpha_milli: 200,
-                admit_rate: 0.8, accuracy_admitted: 0.7, guard_threshold: 0.0, ece: 0.0,
+                split: "s".into(),
+                alpha_milli: 200,
+                admit_rate: 0.8,
+                accuracy_admitted: 0.7,
+                guard_threshold: 0.0,
+                ece: 0.0,
             },
             AlphaSweepRow {
-                split: "s".into(), alpha_milli: 1000,
-                admit_rate: 0.1, accuracy_admitted: 0.2, guard_threshold: 0.0, ece: 0.0,
+                split: "s".into(),
+                alpha_milli: 1000,
+                admit_rate: 0.1,
+                accuracy_admitted: 0.2,
+                guard_threshold: 0.0,
+                ece: 0.0,
             },
         ];
         let front = pareto_front(&rows);
@@ -1805,16 +1849,23 @@ mod tests {
     fn pareto_front_keeps_ties() {
         let rows = vec![
             AlphaSweepRow {
-                split: "s".into(), alpha_milli: 100,
-                admit_rate: 0.5, accuracy_admitted: 0.9, guard_threshold: 0.0, ece: 0.0,
+                split: "s".into(),
+                alpha_milli: 100,
+                admit_rate: 0.5,
+                accuracy_admitted: 0.9,
+                guard_threshold: 0.0,
+                ece: 0.0,
             },
             AlphaSweepRow {
-                split: "s".into(), alpha_milli: 200,
-                admit_rate: 0.5, accuracy_admitted: 0.9, guard_threshold: 0.0, ece: 0.1,
+                split: "s".into(),
+                alpha_milli: 200,
+                admit_rate: 0.5,
+                accuracy_admitted: 0.9,
+                guard_threshold: 0.0,
+                ece: 0.1,
             },
         ];
         let front = pareto_front(&rows);
         assert_eq!(front.len(), 2);
     }
 }
-

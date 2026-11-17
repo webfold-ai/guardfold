@@ -11,8 +11,8 @@
 //! it in is never the reason someone reaches for a hand-copy instead.
 
 pub mod guard;
+#[cfg(feature = "pii-consult")]
+pub mod pii_consult;
 pub mod switchyard;
 #[cfg(feature = "verdict-consult")]
 pub mod verdict_consult;
-#[cfg(feature = "pii-consult")]
-pub mod pii_consult;

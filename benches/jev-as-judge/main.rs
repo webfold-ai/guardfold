@@ -25,16 +25,16 @@
 // Run `run_eval` and `cascade` from the directory root (Cargo.toml sibling),
 // not from `src/`. The flat layout is the task's deliverable shape; the
 // `#[path]` attributes re-route cargo's module resolution.
-#[path = "run_eval.rs"]
-mod run_eval;
 #[path = "cascade.rs"]
 mod cascade;
-#[path = "swot.rs"]
-mod swot;
-#[path = "laya_backend.rs"]
-mod laya_backend;
 #[path = "guardfold_backend.rs"]
 mod guardfold_backend;
+#[path = "laya_backend.rs"]
+mod laya_backend;
+#[path = "run_eval.rs"]
+mod run_eval;
+#[path = "swot.rs"]
+mod swot;
 
 use std::env;
 use std::fs;
@@ -151,7 +151,10 @@ fn main() {
     };
 
     if splits.is_empty() {
-        eprintln!("no splits discovered under {}; aborting", bench_dir.display());
+        eprintln!(
+            "no splits discovered under {}; aborting",
+            bench_dir.display()
+        );
         std::process::exit(2);
     }
 
@@ -226,7 +229,7 @@ fn main() {
     // ---- cases.ndjson — one JSON line per held-out test row ----
     // (SWOT row: High-impact opportunity. Pairs with `report.json` for
     // tooling that doesn't want to re-run the model.)
-    let all_cases: Vec<hashtrinity::codec::SyntaxTerm> = report_rows
+    let all_cases: Vec<wirefold::codec::SyntaxTerm> = report_rows
         .iter()
         .flat_map(|r| r.cases.iter().cloned())
         .collect();
@@ -248,16 +251,19 @@ fn main() {
     // column is omitted entirely; documenting both the presence and
     // absence makes the choice visible to anyone reading the report.
     if cost_parity_enabled {
-        println!("cost-parity: watts={} region_rate=${}/kWh",
-            cost_parity.watts, cost_parity.region_rate);
+        println!(
+            "cost-parity: watts={} region_rate=${}/kWh",
+            cost_parity.watts, cost_parity.region_rate
+        );
         for r in &report_rows {
             let ms = 1000.0 * r.infer_secs / r.n_test.max(1) as f64;
             let kq = run_eval::per_thousand_queries(ms, cost_parity);
             match kq {
-                Some(d) => println!("  {}: {:.3} ms/case -> ${:.3e} / 1k queries",
-                    r.name, ms, d),
-                None => println!("  {}: {:.3} ms/case -> $/1k queries: n/a (need both watts and region-rate)",
-                    r.name, ms),
+                Some(d) => println!("  {}: {:.3} ms/case -> ${:.3e} / 1k queries", r.name, ms, d),
+                None => println!(
+                    "  {}: {:.3} ms/case -> $/1k queries: n/a (need both watts and region-rate)",
+                    r.name, ms
+                ),
             }
         }
     }
@@ -289,7 +295,11 @@ fn main() {
         let tol_pp = drift_tolerance_pp.unwrap_or(5.0);
         println!(
             "drift: tolerance = {tol_pp:.2}pp ({}override)",
-            if drift_tolerance_pp.is_some() { "explicit " } else { "default " }
+            if drift_tolerance_pp.is_some() {
+                "explicit "
+            } else {
+                "default "
+            }
         );
         match run_eval::drift_report(baseline, &report_rows, tol_pp) {
             Ok(d) => {
@@ -334,12 +344,20 @@ fn main() {
     // pre-captured Laya decisions from `scripts/capture_laya.py`)
     // and emits `laya_vs_autounit.{md,json}` next to `report.md`.
     // The Python side runs once and lives outside the bench binary;
-    // the Rust side is hashtrinity-only.
-    let mut laya_pairs: Vec<(String, Vec<laya_backend::LayaCase>, laya_backend::LayaSummary, Vec<String>)> = Vec::new();
+    // the Rust side is wirefold-only.
+    let mut laya_pairs: Vec<(
+        String,
+        Vec<laya_backend::LayaCase>,
+        laya_backend::LayaSummary,
+        Vec<String>,
+    )> = Vec::new();
     let mut missing: Vec<String> = Vec::new();
     for split in &splits {
         let split_name = split.name.clone();
-        let out_p = bench_dir.join("splits").join(&split_name).join("laya_outputs.jsonl");
+        let out_p = bench_dir
+            .join("splits")
+            .join(&split_name)
+            .join("laya_outputs.jsonl");
         let sum_p = bench_root()
             .join("splits")
             .join(&split_name)
@@ -360,9 +378,7 @@ fn main() {
         }
     }
     if !laya_pairs.is_empty() {
-        if let Err(e) =
-            laya_backend::write_laya_comparison(&bench_dir, &report_rows, &laya_pairs)
-        {
+        if let Err(e) = laya_backend::write_laya_comparison(&bench_dir, &report_rows, &laya_pairs) {
             eprintln!("warn: laya_vs_autounit.* not written: {e}");
         } else {
             println!(
@@ -376,9 +392,7 @@ fn main() {
             );
         }
     } else {
-        println!(
-            "laya_vs_autounit: skipped — no splits with laya_outputs.jsonl on disk"
-        );
+        println!("laya_vs_autounit: skipped — no splits with laya_outputs.jsonl on disk");
     }
 
     // ---- guardfold-direct substrate (the actual guard under test) ----
@@ -410,22 +424,30 @@ fn main() {
             true
         }
     };
-    let do_autounit = match backend_arg.as_deref() {
-        None | Some("guardfold") => true,   // Always-on regression baseline
+    let _do_autounit = match backend_arg.as_deref() {
+        None | Some("guardfold") => true, // Always-on regression baseline
         Some("autounit") => true,
         Some("both") => true,
         _ => false,
     };
     if do_guardfold {
-        let mut gf_pairs: Vec<(String, Vec<(String, usize)>, Vec<(String, usize)>, Vec<String>)> = Vec::new();
+        let mut gf_pairs: Vec<SplitPairs> = Vec::new();
         for split in &splits {
-            let test_p = bench_root().join("splits").join(&split.name).join("test.jsonl");
-            let train_p = bench_root().join("splits").join(&split.name).join("train.jsonl");
+            let test_p = bench_root()
+                .join("splits")
+                .join(&split.name)
+                .join("test.jsonl");
+            let train_p = bench_root()
+                .join("splits")
+                .join(&split.name)
+                .join("train.jsonl");
             match (
                 guardfold_backend::read_test_rows(&test_p),
                 guardfold_backend::read_test_rows(&train_p),
             ) {
-                (Ok(t), Ok(tr)) => gf_pairs.push((split.name.clone(), tr, t, split.class_names.clone())),
+                (Ok(t), Ok(tr)) => {
+                    gf_pairs.push((split.name.clone(), tr, t, split.class_names.clone()))
+                }
                 (Err(e), _) | (_, Err(e)) => {
                     eprintln!("warn: guardfold read failed for {}: {e}", split.name);
                 }
@@ -450,6 +472,14 @@ fn main() {
     }
 }
 
+/// One split's guard inputs: name, train rows, test rows, witness texts.
+type SplitPairs = (
+    String,
+    Vec<(String, usize)>,
+    Vec<(String, usize)>,
+    Vec<String>,
+);
+
 /// Write the guardfold-direct comparison: a markdown table that
 /// sides AutoUnit (the GBM-backed substrate) against guardfold-direct
 /// (the bare split-conformal guard). Both columns use the SAME train
@@ -459,14 +489,13 @@ fn main() {
 fn write_guardfold_direct(
     bench_root: &Path,
     auto_results: &[run_eval::SplitResult],
-    pairs: &[(String, Vec<(String, usize)>, Vec<(String, usize)>, Vec<String>)],
+    pairs: &[SplitPairs],
 ) {
     let path_md = bench_root.join("guardfold_direct.md");
-    let mut entries: Vec<hashtrinity::codec::SyntaxTerm> = Vec::new();
+    let mut entries: Vec<wirefold::codec::SyntaxTerm> = Vec::new();
     let body: String = {
-        let mut s = String::from(
-            "# guardfold-direct vs AutoUnit — same train rows, same alpha=100\n\n",
-        );
+        let mut s =
+            String::from("# guardfold-direct vs AutoUnit — same train rows, same alpha=100\n\n");
         s.push_str(
             "The bench's other substrate is `guardfold::Guard::calibrate` applied\n\
              directly to the JEV-bench train rows, with NO GBM in the loop. The\n\
@@ -479,9 +508,7 @@ fn write_guardfold_direct(
         );
         s.push_str("|---|---:|---:|---:|\n");
         for (name, train, test, class_names) in pairs {
-            let gf = guardfold_backend::guardfold_split_result(
-                name, train, test, class_names, 100,
-            );
+            let gf = guardfold_backend::guardfold_split_result(name, train, test, class_names, 100);
             let auto_acc = auto_results
                 .iter()
                 .find(|r| &r.name == name)
@@ -505,13 +532,22 @@ fn write_guardfold_direct(
                         None => run_eval::ht_null(),
                     },
                 ),
-                ("guardfold_admit_rate".into(), run_eval::ht_num(gf.admit_rate)),
+                (
+                    "guardfold_admit_rate".into(),
+                    run_eval::ht_num(gf.admit_rate),
+                ),
                 (
                     "guardfold_acc".into(),
                     run_eval::ht_num(gf.accuracy_admitted),
                 ),
-                ("guardfold_guard_threshold".into(), run_eval::ht_num(gf.guard_threshold)),
-                ("guardfold_alpha_milli".into(), run_eval::ht_num(gf.alpha_milli)),
+                (
+                    "guardfold_guard_threshold".into(),
+                    run_eval::ht_num(gf.guard_threshold),
+                ),
+                (
+                    "guardfold_alpha_milli".into(),
+                    run_eval::ht_num(gf.alpha_milli),
+                ),
             ]));
         }
         s
@@ -522,10 +558,7 @@ fn write_guardfold_direct(
         println!("guardfold-direct: wrote {}", path_md.display());
     }
     let path_json = bench_root.join("guardfold_direct.json");
-    let json_body = run_eval::ht_obj(&[(
-        "splits".into(),
-        run_eval::ht_arr(&entries),
-    )]);
+    let json_body = run_eval::ht_obj(&[("splits".into(), run_eval::ht_arr(&entries))]);
     let bytes = run_eval::render_json(&json_body).into_bytes();
     if let Err(e) = fs::write(&path_json, bytes) {
         eprintln!("warn: {path_json:?} not written: {e}");
@@ -597,8 +630,8 @@ impl Default for Sha256Streaming {
     fn default() -> Self {
         Sha256Streaming {
             state: [
-                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f,
-                0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+                0x5be0cd19,
             ],
             pending: [0u8; 64],
             pending_len: 0,
@@ -607,17 +640,14 @@ impl Default for Sha256Streaming {
 }
 
 const SHA_K: [u32; 64] = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1,
-    0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
-    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
-    0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
-    0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
-    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
-    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
-    0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
-    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ];
 
 impl Sha256Streaming {
@@ -660,7 +690,8 @@ impl Sha256Streaming {
         if self.pending_len > 0 {
             let fill = 64 - self.pending_len as usize;
             let mut buf = [0u8; 64];
-            buf[..self.pending_len as usize].copy_from_slice(&self.pending[..self.pending_len as usize]);
+            buf[..self.pending_len as usize]
+                .copy_from_slice(&self.pending[..self.pending_len as usize]);
             buf[self.pending_len as usize..].copy_from_slice(&trailer[..fill]);
             compress(&mut self.state, &buf);
             let mut offset = fill;
@@ -693,29 +724,56 @@ fn compress(state: &mut [u32; 8], chunk: &[u8; 64]) {
     let mut w = [0u32; 64];
     for i in 0..16 {
         w[i] = u32::from_be_bytes([
-            chunk[4 * i], chunk[4 * i + 1], chunk[4 * i + 2], chunk[4 * i + 3],
+            chunk[4 * i],
+            chunk[4 * i + 1],
+            chunk[4 * i + 2],
+            chunk[4 * i + 3],
         ]);
     }
     for i in 16..64 {
         let s0 = (w[i - 15].rotate_right(7)) ^ (w[i - 15].rotate_right(18)) ^ (w[i - 15] >> 3);
         let s1 = (w[i - 2].rotate_right(17)) ^ (w[i - 2].rotate_right(19)) ^ (w[i - 2] >> 10);
-        w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+        w[i] = w[i - 16]
+            .wrapping_add(s0)
+            .wrapping_add(w[i - 7])
+            .wrapping_add(s1);
     }
-    let mut a = state[0]; let mut b = state[1]; let mut c = state[2]; let mut d = state[3];
-    let mut e = state[4]; let mut f = state[5]; let mut g = state[6]; let mut h = state[7];
+    let mut a = state[0];
+    let mut b = state[1];
+    let mut c = state[2];
+    let mut d = state[3];
+    let mut e = state[4];
+    let mut f = state[5];
+    let mut g = state[6];
+    let mut h = state[7];
     for i in 0..64 {
         let s1 = (e.rotate_right(6)) ^ (e.rotate_right(11)) ^ (e.rotate_right(25));
         let ch = (e & f) ^ ((!e) & g);
-        let t1 = h.wrapping_add(s1).wrapping_add(ch).wrapping_add(SHA_K[i]).wrapping_add(w[i]);
+        let t1 = h
+            .wrapping_add(s1)
+            .wrapping_add(ch)
+            .wrapping_add(SHA_K[i])
+            .wrapping_add(w[i]);
         let s0 = (a.rotate_right(2)) ^ (a.rotate_right(13)) ^ (a.rotate_right(22));
         let mj = (a & b) ^ (a & c) ^ (b & c);
         let t2 = s0.wrapping_add(mj);
-        h = g; g = f; f = e; e = d.wrapping_add(t1); d = c; c = b; b = a; a = t1.wrapping_add(t2);
+        h = g;
+        g = f;
+        f = e;
+        e = d.wrapping_add(t1);
+        d = c;
+        c = b;
+        b = a;
+        a = t1.wrapping_add(t2);
     }
-    state[0] = state[0].wrapping_add(a); state[1] = state[1].wrapping_add(b);
-    state[2] = state[2].wrapping_add(c); state[3] = state[3].wrapping_add(d);
-    state[4] = state[4].wrapping_add(e); state[5] = state[5].wrapping_add(f);
-    state[6] = state[6].wrapping_add(g); state[7] = state[7].wrapping_add(h);
+    state[0] = state[0].wrapping_add(a);
+    state[1] = state[1].wrapping_add(b);
+    state[2] = state[2].wrapping_add(c);
+    state[3] = state[3].wrapping_add(d);
+    state[4] = state[4].wrapping_add(e);
+    state[5] = state[5].wrapping_add(f);
+    state[6] = state[6].wrapping_add(g);
+    state[7] = state[7].wrapping_add(h);
 }
 
 #[cfg(test)]
@@ -735,7 +793,10 @@ mod main_tests {
         // RFC 6234 / FIPS 180-4 test vector.
         // Empty input -> e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         let v = sha256_of_bytes(b"");
-        assert_eq!(v, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+        assert_eq!(
+            v,
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
     }
 
     #[test]

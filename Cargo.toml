@@ -9,13 +9,13 @@ license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-# The bench uses hashtrinity + modelfold as the substrate.
-hashtrinity = { git = "https://github.com/Ptyktos/hashtrinity", rev = "2c36b995c82c073c71df7c28b14c62665d62cbf0", default-features = false, features = ["codec", "syntax"] }
+# The bench uses wirefold + modelfold as the substrate.
+wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "28d875794d4541eb952d23984be411348dc3f1c0", default-features = false, features = ["codec", "syntax"] }
 
 # ---------------------------------------------------------------------------
 # The library crate — split-conformal admission guard + model-tier switchyard.
 # Zero external dependencies by default. The `verdict-consult` opt-in feature
-# pulls in hashtrinity + reqwest for the ai-gateway-style external consult; the
+# pulls in wirefold + reqwest for the ai-gateway-style external consult; the
 # guard and switchyard themselves stay dep-free.
 # ---------------------------------------------------------------------------
 [package]
@@ -24,14 +24,15 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
+# benches/jev-as-judge is its own workspace member; without this cargo also compiles its main.rs as a bench
+# of THIS crate (no wirefold/modelfold dependency here) and `cargo check --all-targets` fails.
+autobenches = false
 description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by default."
 
 [dependencies]
 # Both optional, pulled in ONLY by the `verdict-consult` feature — guard/switchyard themselves stay
 # zero-dependency for every other consumer (modelfold, bedrock, opsfold).
-# wirefold (the renamed hashtrinity codec) for the consult bodies; pinned to the rev ai-gateway uses so the
-# gateway graph carries one wirefold. The bench keeps the archived hashtrinity pin above.
-wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "c03062ef886f16948a2b0ba1c7086c1c0b3da272", default-features = false, features = ["codec", "syntax"], optional = true }
+wirefold = { workspace = true, optional = true }
 reqwest = { version = "0.12", features = ["blocking"], optional = true }
 
 [features]
@@ -40,7 +41,7 @@ default = []
 # (never lower) a switchyard's tier floor before `Switchyard::route` runs. Moved out of
 # ai-gateway's own hand-copy (2026-09-21) — genuinely generic (no HTTP-pipeline/PluginConfig
 # coupling), so it belongs here rather than duplicated per-consumer, but its real dependencies
-# (hashtrinity, reqwest) have no business being mandatory for a consumer that just wants the
+# (wirefold, reqwest) have no business being mandatory for a consumer that just wants the
 # admission guard.
 verdict-consult = ["dep:wirefold", "dep:reqwest"]
 # Same shape as `verdict-consult`: an optional, fail-open HTTP consult, this time with a
@@ -48,3 +49,9 @@ verdict-consult = ["dep:wirefold", "dep:reqwest"]
 # `Ptyktos/sentryfold`'s `pii_consult` module — see that module's own doc for why HTTP and not a
 # Cargo dependency on `pii-core`.
 pii-consult = ["dep:wirefold", "dep:reqwest"]
+
+# modelfold (the bench's substrate) depends on guardfold by git URL and rev; the bench also depends on this
+# checkout by path. Without this patch the graph holds two guardfolds (a git one and this one). The patch
+# maps modelfold's git reference onto this checkout.
+[patch."https://github.com/webfold-ai/guardfold"]
+guardfold = { path = "." }

@@ -1,6 +1,6 @@
 //! `laya_backend` — read the Laya outputs captured offline by
 //! `scripts/capture_laya.py` and reproduce Laya's decisions as a
-//! [`crate::Backend`] impl. Pure hashtrinity parsing + pure hashtrinity
+//! [`crate::Backend`] impl. Pure wirefold parsing + pure wirefold
 //! rendering; no Python, no reqwest, no serde_json, no HF access
 //! needed at run time.
 //!
@@ -15,17 +15,16 @@ use std::fs;
 use std::io::Write;
 use std::path::Path;
 
-use hashtrinity::codec::syntax::{Atom, SyntaxTerm};
-use hashtrinity::codec::{parse_surface, render_surface, Surface};
+use wirefold::codec::syntax::{Atom, SyntaxTerm};
+use wirefold::codec::{parse_surface, Surface};
 
 use crate::run_eval::{
-    jf, jstr, per_class_metrics, ht_arr, ht_null, ht_num, ht_obj, ht_str, render_json,
-    SplitResult,
-};
-use crate::run_eval::PerClassMetrics as _; // keep the symbol touched
+    ht_arr, ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, render_json, SplitResult,
+}; // keep the symbol touched
 
 /// One Laya decision for one test case, read off `laya_outputs.jsonl`.
 #[derive(Clone, Debug)]
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub struct LayaCase {
     pub text: String,
     pub gold: usize,
@@ -39,6 +38,7 @@ pub struct LayaCase {
 
 /// One capture-summary line read off `<split>/laya_summary.json`.
 #[derive(Clone, Debug)]
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub struct LayaSummary {
     pub split: String,
     pub n_test: usize,
@@ -48,10 +48,10 @@ pub struct LayaSummary {
     pub model: String,
 }
 
-/// Parse an NDJSON line with hashtrinity (no serde_json).
+/// Parse an NDJSON line with wirefold (no serde_json).
 fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
-    let term = parse_surface(Surface::Json, line).map_err(|e| format!("hashtrinity: {e:?}"))?;
-    let obj = match &term {
+    let term = parse_surface(Surface::Json, line).map_err(|e| format!("wirefold: {e:?}"))?;
+    let _obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
     };
@@ -62,7 +62,9 @@ fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
             _ => None,
         })
         .unwrap_or(0);
-    let predicted_label = jf(&term, "predicted_label").and_then(jstr).unwrap_or_default();
+    let predicted_label = jf(&term, "predicted_label")
+        .and_then(jstr)
+        .unwrap_or_default();
     let predicted = jf(&term, "predicted").and_then(|t| match t {
         SyntaxTerm::B(Atom::Num(n)) => n.parse().ok(),
         _ => None,
@@ -73,11 +75,10 @@ fn parse_ndjson_line(line: &str) -> Result<LayaCase, String> {
             _ => None,
         })
         .unwrap_or(0.0);
-    let probabilities_obj = jf(&term, "probabilities")
-        .and_then(|t| match t {
-            SyntaxTerm::Bu(m) => Some(m),
-            _ => None,
-        });
+    let probabilities_obj = jf(&term, "probabilities").and_then(|t| match t {
+        SyntaxTerm::Bu(m) => Some(m),
+        _ => None,
+    });
     let probabilities = probabilities_obj
         .map(|kv| {
             kv.iter()
@@ -123,7 +124,7 @@ pub fn read_laya_outputs(path: &Path) -> Result<Vec<LayaCase>, String> {
 /// Read one split's `laya_summary.json`.
 pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
     let text = fs::read_to_string(path).map_err(|e| format!("reading {path:?}: {e}"))?;
-    let term = parse_surface(Surface::Json, &text).map_err(|e| format!("hashtrinity: {e:?}"))?;
+    let term = parse_surface(Surface::Json, &text).map_err(|e| format!("wirefold: {e:?}"))?;
     let obj = match &term {
         SyntaxTerm::Bu(m) => m,
         _ => return Err("not an object".to_string()),
@@ -162,6 +163,7 @@ pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
 /// `run_eval::run_one_split`'s aggregation, but uses the captured
 /// `(text, gold, predicted, confidence)` tuples verbatim rather than
 /// re-running inference.
+#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
 pub fn laya_split_result(
     split_name: &str,
     cases: &[LayaCase],
@@ -291,13 +293,14 @@ pub fn write_laya_comparison(
     let path_md = bench_root.join("laya_vs_autounit.md");
     let mut f = fs::File::create(&path_md).map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
-    writeln!(f, "# Laya vs AutoUnit — regression comparison\n\n").map_err(|e| format!("writing {path_md:?}: {e}"))?;
+    writeln!(f, "# Laya vs AutoUnit — regression comparison\n\n")
+        .map_err(|e| format!("writing {path_md:?}: {e}"))?;
     writeln!(
         f,
         "Laya is captured by `scripts/capture_laya.py` (one-shot Python that runs\n\
          Laya's Router.predict on every JEV-bench test row and saves the\n\
          decisions). The Rust bench consumes the captured NDJSON with\n\
-         hashtrinity's codec — no Python in the binary, no reqwest, no\n\
+         wirefold's codec — no Python in the binary, no reqwest, no\n\
          HF access.\n\n"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
@@ -307,8 +310,7 @@ pub fn write_laya_comparison(
         "| split | AutoUnit acc (admitted) | Laya acc | Δ (auto - laya) | Laya mean conf |"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
-    writeln!(f, "|---|---:|---:|---:|---:|")
-        .map_err(|e| format!("writing {path_md:?}: {e}"))?;
+    writeln!(f, "|---|---:|---:|---:|---:|").map_err(|e| format!("writing {path_md:?}: {e}"))?;
     let mut entries: Vec<SyntaxTerm> = Vec::new();
     for (name, _cases, summary, _names) in laya_results {
         let auto_acc = auto_results
@@ -318,7 +320,11 @@ pub fn write_laya_comparison(
         let row = match auto_acc {
             Some(a) => format!(
                 "| {} | {:.4} | {:.4} | {:+.4} | {:.4} |",
-                name, a, summary.accuracy, a - summary.accuracy, summary.mean_confidence
+                name,
+                a,
+                summary.accuracy,
+                a - summary.accuracy,
+                summary.mean_confidence
             ),
             None => format!(
                 "| {} | (not run) | {:.4} | n/a | {:.4} |",
@@ -328,12 +334,18 @@ pub fn write_laya_comparison(
         writeln!(f, "{row}").map_err(|e| format!("writing {path_md:?}: {e}"))?;
         entries.push(ht_obj(&[
             ("split".into(), ht_str(name)),
-            ("autounit_acc".into(), match auto_acc {
-                Some(a) => ht_num(a),
-                None => ht_null(),
-            }),
+            (
+                "autounit_acc".into(),
+                match auto_acc {
+                    Some(a) => ht_num(a),
+                    None => ht_null(),
+                },
+            ),
             ("laya_acc".into(), ht_num(summary.accuracy)),
-            ("laya_mean_confidence".into(), ht_num(summary.mean_confidence)),
+            (
+                "laya_mean_confidence".into(),
+                ht_num(summary.mean_confidence),
+            ),
             ("laya_n".into(), ht_num(summary.n_test)),
             ("laya_model".into(), ht_str(&summary.model)),
         ]));
@@ -350,10 +362,7 @@ pub fn write_laya_comparison(
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
     let path_json = bench_root.join("laya_vs_autounit.json");
-    let body = ht_obj(&[(
-        "splits".into(),
-        ht_arr(&entries),
-    )]);
+    let body = ht_obj(&[("splits".into(), ht_arr(&entries))]);
     fs::write(&path_json, render_json(&body).into_bytes())
         .map_err(|e| format!("writing {path_json:?}: {e}"))?;
     Ok(())
