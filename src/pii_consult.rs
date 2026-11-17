@@ -19,7 +19,7 @@
 //! response — returns `None`, identical to no URL being configured. A `pii-svc` outage must never
 //! turn into a request-blocking outage.
 
-use hashtrinity::codec::syntax::{
+use wirefold::codec::syntax::{
     field_list, field_num, field_str, parse_surface, render_surface, Atom, Surface, SyntaxTerm,
 };
 
