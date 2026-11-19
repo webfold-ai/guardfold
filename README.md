@@ -108,3 +108,43 @@ auditable.
 [Apache-2.0](./LICENSE). The standard Ptyktos license. See
 [`SECURITY.md`](./SECURITY.md) for the security policy and
 [`CONTRIBUTING.md`](./CONTRIBUTING.md) for contribution rules.
+
+<!-- webfold-release:start -->
+## What this is
+
+**Guardfold** is the safety plane: conformal admission control over folded representations, so out-of-distribution and adversarial inputs are rejected with a calibrated bound instead of a cosine threshold.
+
+## Quick start
+
+```bash
+cargo run --release --example admission_eval  # conformal admission benchmark
+```
+
+## Status
+
+Merged on `main`: the AIMS conformal gating benchmark and its audit trail.
+
+## Reproducing the published numbers
+
+The MLCommons atlas, the fleet benchmark, and the pre-print's tables are reproduced by the
+`webfold-ai/peregrine` package (private during the release window): one setup script, one test runner,
+and a setup guide that names the dataset, the hardware tiers, and the expected values per tier.
+Numbers quoted here are measured outputs of merged `main` commits, not projections.
+
+## Authors and attribution
+
+- **Lucas 'Paperboy' Rose-Winters** — creator of `apeiron` and the machine-proof framework whose Gram identities the conformal gate is built on; his work inspired and underpins this crate.
+- **Clay Townsend** — co-author of the pre-print and of the conformal-gating analysis.
+- **Clay Townsend** and **Liam Lloyd** — core of the pre-print and of the benchmark narrative.
+- **Webfold AI** (Launceston, Tasmania, Australia) — platform integration, production services,
+  release engineering, and the business framing.
+
+## License
+
+See `LICENSE` in this repository. Third-party datasets and models keep their own terms; the
+reproduction guide names each one and where its licence applies.
+
+## Part of
+
+**Webfold AI** — an Australian AI lab based in Tasmania, Australia. <https://webfold.ai>
+<!-- webfold-release:end -->
