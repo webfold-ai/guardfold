@@ -3,9 +3,8 @@
 > Split-conformal admission guard + model-tier switchyard. Zero
 > dependencies by default. Webfold AI substrate.
 
-`guardfold` was extracted from `modelfold::auto` / `opsfold` /
-`bedrock` / `bedrock-fix` precisely because those four consumers
-each wanted the split-conformal admission guard + tier switchyard
+`guardfold` was extracted from `modelfold::auto` because the consumers of
+the split-conformal admission guard + tier switchyard each wanted them
 without pulling in 900+ files of `modelfold`. This crate is the
 deduplicated, dependency-clean extraction (the four consumers now
 re-export `guardfold` instead of drifting apart).
