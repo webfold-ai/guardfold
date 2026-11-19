@@ -10,8 +10,7 @@ deduplicated, dependency-clean extraction (the four consumers now
 re-export `guardfold` instead of drifting apart).
 
 License: [Apache-2.0](./LICENSE). The same license is in use across the Webfold AI
-ecosystem: `sangsec`, `webfold`, `bedrock-fix`, `ptyktos-qa`,
-`glossa`, `apeiron`.
+ecosystem: `talon`, `webfold`, `caretaker`, `glossa`, `apeiron`.
 
 ## Crates
 
