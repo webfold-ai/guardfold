@@ -67,8 +67,8 @@ The bench member (`benches/jev-as-judge/Cargo.toml`) is audited via
 CI run. The library crate's own `default` feature is zero-deps
 and is not auditable. The `verdict-consult` opt-in feature pulls
 `wirefold` and `reqwest`; both are regularly patched by the
-Ptyktos workspace-wide `caretaker` (the Renovate/Dependabot
-equivalent, https://github.com/Ptyktos/caretaker).
+workspace-wide `caretaker` (the Renovate/Dependabot
+equivalent, https://github.com/webfold-ai/caretaker).
 
 ## SBOM
 
