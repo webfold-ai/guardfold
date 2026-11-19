@@ -45,7 +45,7 @@ the fingerprint is in `docs/PGP-KEY.asc` (or, if not yet public,
 request it via the same alias; Ptyktos will send it out-of-band).
 
 For non-sensitive issues, open a public GitHub issue
-at https://github.com/Ptyktos/guardfold/issues.
+at https://github.com/webfold-ai/guardfold/issues.
 
 ## Response targets
 
@@ -57,9 +57,8 @@ at https://github.com/Ptyktos/guardfold/issues.
 | Low (perf regression, docs) | next release window | next release window | next release window |
 
 These are Ptyktos-internal targets, not contractual SLAs. Critical
-issues are coordinated with downstream consumers (modelfold, opsfold,
-bedrock, bedrock-fix, ptyktos-agent, ai-gateway) on the security
-advisor list.
+issues are coordinated with downstream consumers (modelfold, webfold,
+autofold, verdict) on the security advisor list.
 
 ## Dependency audit
 
