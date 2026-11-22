@@ -22,8 +22,6 @@ updates:
       prefix: "bench(deps)"
     open-pull-requests-limit: 5
     ignore:
-      - dependency-name: "hashtrinity"
-        # Cross-repo monorepo dep; caretaker-managed.
       - dependency-name: "modelfold"
         # Cross-repo monorepo dep; the bench pins a specific commit.
       - dependency-name: "guardfold"

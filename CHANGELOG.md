@@ -50,8 +50,7 @@ under the [Apache-2.0](./LICENSE) license.
   `Guard::admit`. Least-recently-used checkpoint loading, tier floor
   + ceiling, dead-letter queue for permanently rejected decisions.
 - **Extraction history** — this pair was hand-copied, byte-for-byte,
-  into `modelfold::auto`, `opsfold`, `bedrock`, and `bedrock-fix` because
-  none of those crates wanted to pull in 900+ files of `modelfold` just
-  for ~1,250 lines of guard + switchyard. This crate is the
-  deduplicated, dependency-clean extraction (the four consumers now
-  re-export `guardfold` instead of drifting apart).
+  into several consumers of `modelfold` because none of them wanted to pull
+  in 900+ files of `modelfold` just for ~1,250 lines of guard + switchyard.
+  This crate is the deduplicated, dependency-clean extraction (the consumers
+  now re-export `guardfold` instead of drifting apart).

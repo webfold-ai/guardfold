@@ -35,7 +35,7 @@ under [Apache-2.0](../../LICENSE).
   `docs/PORTFOLIO.md` added. Each file is bench-scoped (the
   workspace-level equivalents live at the parent `guardfold/`
   directory).
-- **Hashtrinity-only I/O** — every `serde_json` reader and writer
+- **wirefold-only I/O** — every `serde_json` reader and writer
   replaced with `wirefold::codec::parse_surface(Surface::Json,…)`
   + `render_surface(Surface::Json,…)`. The bench's direct deps
   are exactly `wirefold` + `modelfold` + `guardfold`.

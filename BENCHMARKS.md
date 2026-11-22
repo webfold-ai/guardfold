@@ -107,9 +107,8 @@ Reports:
 
 ## Why `guardfold` is what gets measured here
 
-`guardfold` was extracted from `modelfold::auto` / `opsfold` /
-`bedrock` / `bedrock-fix` precisely because those four consumers
-each wanted the split-conformal admission guard + tier switchyard
+`guardfold` was extracted from `modelfold::auto` and `opsfold` precisely because
+each of those consumers wanted the split-conformal admission guard + tier switchyard
 without pulling in 900+ files of `modelfold`. Standing up an
 independent bench here is the natural follow-on: the bench is the
 public claim that `guardfold` is the boundary that Ptyktos ships,
@@ -121,9 +120,8 @@ standalone comparability story for the substrate they all share.
 
 ## License
 
-`Apache-2.0`, the same license in use across the Ptyktos ecosystem
-(`sangsec`, `webfold`, `bedrock-fix`, `ptyktos-qa`, `glossa`,
-`apeiron`). See `LICENSE` at the repo root.
+`Apache-2.0`, the same license in use across the Webfold AI ecosystem
+(`talon`, `webfold`, `caretaker`, `glossa`, `apeiron`). See `LICENSE` at the repo root.
 
 The `publish = false` flag in `Cargo.toml` is the actual gate on
 public availability — it's a one-line flip plus `cargo publish`
