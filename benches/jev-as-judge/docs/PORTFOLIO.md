@@ -48,8 +48,8 @@ The bench's `Cargo.toml` lists these path-deps:
 The bench's Docker image is built and published through
 [`Tasmanian-Cloud/freighter`](https://github.com/Tasmanian-Cloud/freighter) (the
 Ptyktos container-image registry). Audit-trail pairs with
-[`Tasmanian-Cloud/loro`](https://github.com/Tasmanian-Cloud/loro) for the
-CRDT event log of admission decisions.
+[`webfold-ai/iotadb`](https://github.com/webfold-ai/iotadb) for the durable
+event log of admission decisions.
 
 ## Local references
 

@@ -73,9 +73,8 @@ impl Tier {
     }
 }
 
-/// One reachable model endpoint. Fields mirror what
-/// `bedrock::ops::federation`'s `inference` service advertises, so a mounted dialkey populates this
-/// directly rather than through a config file.
+/// One reachable model endpoint. The fields mirror what an `inference` service advertises, so a
+/// mounted dialkey populates this directly rather than through a config file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Endpoint {
     pub name: String,
