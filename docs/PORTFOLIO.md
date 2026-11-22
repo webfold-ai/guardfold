@@ -3,21 +3,18 @@
 This document maps `guardfold` to its peer projects in the
 [Ptyktos](https://github.com/Ptyktos) and
 [Tasmanian-Cloud](https://github.com/Tasmanian-Cloud) GitHub orgs.
-The substrate was extracted from `modelfold::auto` /
-`opsfold` / `bedrock` / `bedrock-fix` because those four
-consumers each wanted the split-conformal admission guard + tier
+The substrate was extracted from `modelfold::auto` and `opsfold` because each of
+those consumers wanted the split-conformal admission guard + tier
 switchyard without pulling in 900+ files of `modelfold`. This page
-is the cross-reference that lets a maintainer browse the Ptyktos
-portfolio and see where `guardfold` fits.
+is the cross-reference that lets a maintainer browse the portfolio and see where
+`guardfold` fits.
 
 ## Direct consumers (path-deps in the worktree)
 
 | Consumer | What it uses from `guardfold` | How |
 |---|---|---|
-| [`modelfold::auto`](https://github.com/Ptyktos/modelfold) | `guardfold::Guard` (via `modelfold/src/auto/witness.rs`) | AutoUnit's multiclass GBM distillation wraps the guard for class-prediction admission. |
+| [`modelfold::auto`](https://github.com/webfold-ai/modelfold) | `guardfold::Guard` (via `modelfold/src/auto/witness.rs`) | AutoUnit's multiclass GBM distillation wraps the guard for class-prediction admission. |
 | `opsfold` | `guardfold::Switchyard` | Tier-routing for ops actions. |
-| `bedrock` | `guardfold::Guard` (re-exported) | Per-tenant admission. |
-| `bedrock-fix` | `guardfold::Guard` (re-exported) | The "fixed" baseline tenant. |
 | [`Ptyktos/wimse`](https://github.com/Ptyktos/wimse) | `guardfold::Guard` (re-exported) | Auth-guard primitive in the WIMSE session-bearer flow. |
 | [`Ptyktos/hermes-agent`](https://github.com/Ptyktos/hermes-agent) | `guardfold::Switchyard` | Frontier/local model routing. |
 | [`Ptyktos/sondera-coding-agent-hooks`](https://github.com/Ptyktos/sondera-coding-agent-hooks) | `guardfold::Guard` | Pre/post-hook admission. |
@@ -30,8 +27,6 @@ portfolio and see where `guardfold` fits.
 ```
 modelfold -> guardfold
 opsfold  -> guardfold
-bedrock  -> guardfold
-bedrock-fix -> guardfold
 ai-gateway -> guardfold (with verdict-consult feature)
 ptyktos-qa (the bench) -> guardfold
 glossa  -> guardfold (via PathHash primitive)
@@ -62,10 +57,10 @@ infrastructure-side Ptyktos org. Projects in this org that
 
 | Project | What it is | Relation to `guardfold` |
 |---|---|---|
-| [`Tasmanian-Cloud/loro`](https://github.com/Tasmanian-Cloud/loro) | The Ptyktos-local event log (CRDT). | Pairs with `guardfold`'s admission decisions for the audit trail (`Switchyard::route` -> `loro` events). |
+| [`webfold-ai/iotadb`](https://github.com/webfold-ai/iotadb) | The store: the five faces, the durable posting index and the event log. | Pairs with `guardfold`'s admission decisions for the audit trail (`Switchyard::route` -> iotaDB event-log records). |
 | [`Tasmanian-Cloud/iroh`](https://github.com/Tasmanian-Cloud/iroh), [`-blobs`](https://github.com/Tasmanian-Cloud/iroh-blobs), [`-gossip`](https://github.com/Tasmanian-Cloud/iroh-gossip), [`-services`](https://github.com/Tasmanian-Cloud/iroh-services), [`-doctor`](https://github.com/Tasmanian-Cloud/iroh-doctor), [`-tor-transport`](https://github.com/Tasmanian-Cloud/iroh-tor-transport), [`-ssh`](https://github.com/Tasmanian-Cloud/iroh-ssh) | iroh mesh stack (Rust-native). | N/A directly; the bench doesn't touch iroh. |
 | [`Tasmanian-Cloud/flexprice`](https://github.com/Tasmanian-Cloud/flexprice), [`-front`](https://github.com/Tasmanian-Cloud/flexprice-front) | Ptyktos billing surface. | N/A. |
-| [`Tasmanian-Cloud/logosgraph`](https://github.com/Tasmanian-Cloud/logosgraph) | Knowledge graph. | Adjacent (the ontology store at `sangdb/assets/ontologies/UNIVERSAL_ONTOLOGY.json` is the consumer; `guardfold` does not touch logosgraph directly). |
+| [`Tasmanian-Cloud/logosgraph`](https://github.com/Tasmanian-Cloud/logosgraph) | Knowledge graph. | Adjacent (the ontology store at `iotadb/assets/ontologies/UNIVERSAL_ONTOLOGY.json` is the consumer; `guardfold` does not touch logosgraph directly). |
 | [`Tasmanian-Cloud/freighter`](https://github.com/Tasmanian-Cloud/freighter) | The Ptyktos container-image registry. | `Dockerfile` builds that image (`guardfold-bench`). |
 | [`Tasmanian-Cloud/cloud-detect`](https://github.com/Tasmanian-Cloud/cloud-detect) | A small detection utility. | N/A directly. |
 | [`Tasmanian-Cloud/crowdsec-seclists`](https://github.com/Tasmanian-Cloud/crowdsec-seclists) | CrowdSec blocklist data. | N/A directly. |
@@ -81,8 +76,8 @@ Three reasons:
    needs to know which other crates consume that substrate. This page
    is the answer.
 2. **Release coordination.** When `guardfold` does a semver-bump
-   release, the consumers in `modelfold::auto` / `opsfold` /
-   `bedrock` / `bedrock-fix` / `ai-gateway` need a heads-up. The
+   release, the consumers in `modelfold::auto` / `opsfold` / `ai-gateway`
+   need a heads-up. The
    release workflow's `version-bump` job notifies them via
    `caretaker` (Ptyktos-wide).
 3. **CVE response.** When a CVE lands in `wirefold` /

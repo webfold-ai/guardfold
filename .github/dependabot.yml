@@ -32,9 +32,6 @@ updates:
     # Suppress updates that would push above 5pp drift on the
     # jev-as-judge bench — caretakers handle those.
     ignore:
-      - dependency-name: "hashtrinity"
-        # The bench pins a specific commit; rolling hashtrinity invalidates
-        # the captured Laya outputs. Update via `caretaker` only.
       - dependency-name: "modelfold"
         # Cross-repo monorepo dep; the bench pins a specific commit.
     # Limit to the bench member's dep tree.

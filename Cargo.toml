@@ -31,7 +31,7 @@ description = "Split-conformal admission guard + model-tier switchyard. Zero dep
 
 [dependencies]
 # Both optional, pulled in ONLY by the `verdict-consult` feature — guard/switchyard themselves stay
-# zero-dependency for every other consumer (modelfold, bedrock, opsfold).
+# zero-dependency for every other consumer (modelfold, opsfold, ai-gateway).
 wirefold = { workspace = true, optional = true }
 reqwest = { version = "0.12", features = ["blocking"], optional = true }
 

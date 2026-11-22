@@ -17,7 +17,7 @@ threats are narrower because the bench surface is narrower.
    (drift is per-split on AutoUnit, not on Laya). Mitigations:
    bench artefacts are committed to git, so any tampering is in
    the audit log; CI pins them via the `Pin new baseline` step.
-2. **Hashtrinity parse crash.** `parse_surface(Surface::Json,…)`
+2. **JSON parse crash.** `parse_surface(Surface::Json,…)`
    errors on malformed input rather than panicking. The bench
    surfaces those as a per-row error in the report (the report
    counts 0 admitted for that case). No DoS possible from a

@@ -35,7 +35,7 @@
 /// zero-dependency instead of reaching for either.
 ///
 /// **Word shingling, not Auto's own v0/v1 char-trigram sketch** — a deliberate, measured
-/// deviation. Zero-shot tool grounding (`bedrock/examples/toolcall_autofold.rs`) needs the guard
+/// deviation. Zero-shot tool grounding needs the guard
 /// to admit a genuinely-paraphrased real query against SYNTHESIZED witnesses it has never seen
 /// verbatim, and char-trigrams are the wrong granularity for that: "What's the current weather
 /// for Berlin?" vs. "What's the weather in Berlin right now?" is the same intent by any human
