@@ -75,10 +75,6 @@ and the headline [`BENCHMARKS.md`](./BENCHMARKS.md).
 - [`webfold-ai/caretaker`](https://github.com/webfold-ai/caretaker) —
   the Webfold AI maintenance control plane (Renovate/Dependabot
   equivalent). Audits this crate's dependencies on every CI run.
-- [`Tasmanian-Cloud/loro`](https://github.com/Tasmanian-Cloud/loro) —
-  the Webfold AI-local event log; pairs with `guardfold`'s admission
-  decisions for the audit trail (Tasmanian Cloud is the
-  infrastructure side of the Webfold AI org).
 
 See [`docs/PORTFOLIO.md`](./docs/PORTFOLIO.md) for the full
 cross-reference.
