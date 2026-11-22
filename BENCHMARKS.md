@@ -115,7 +115,7 @@ independent bench here is the natural follow-on: the bench is the
 public claim that `guardfold` is the boundary that Ptyktos ships,
 not a wrapper buried inside a larger framework.
 
-`conduit` / `telos` / `sangdb` (the ontology) all already call into
+`conduit` / `telos` / `iotadb` (the ontology) all already call into
 `guardfold` directly from their own paths. The bench is the
 standalone comparability story for the substrate they all share.
 
