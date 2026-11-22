@@ -42,12 +42,50 @@ example and the tier ordering rules are in [`src/switchyard.rs`](./src/switchyar
 
 ## What this crate does not do
 
-- It does not call a model. The guard answers a yes/no admission question about an input; the switchyard
-  answers which tier should take it. Both are closed-form.
-- It is not a guardrail policy engine. It does not know about refusals, topics or jurisdictions; it knows
-  one distance and one calibrated quantile.
-- The two consult features are **fail-open** by design: a consult that is unreachable or slow must not take
-  the service down. Do not use them for a decision that must never be skipped.
+```
+cargo build --release -p jev-as-judge-bench
+JEV_BENCH_DIR=$PWD/benches/jev-as-judge \
+    ./target/release/jev-as-judge-bench --backend=both --baseline report.json
+```
+
+The bench runs four synthetic splits against three backends
+(closed-form AutoUnit, guardfold-direct, live Laya capture) plus a
+TypeSafe/Jev publish-only fallback. See
+[`benches/jev-as-judge/BENCHMARKS.md`](./benches/jev-as-judge/BENCHMARKS.md)
+and the headline [`BENCHMARKS.md`](./BENCHMARKS.md).
+
+## Cross-links
+
+`guardfold` is one project in the broader Webfold AI portfolio:
+
+- [`Webfold AI/modelfold`](https://github.com/Webfold AI/modelfold) — the
+  consumer that wraps `guardfold::Guard` in a multiclass GBM
+  distillation (AutoUnit). Path-dep on `guardfold` for the
+  `benches/jev-as-judge/` substrate.
+- [`Webfold AI/wimse`](https://github.com/Webfold AI/wimse) — Workload
+  Identity for Mesh Services; uses `guardfold` for the auth-guard
+  primitive in its session-bearer flow.
+- [`Webfold AI/hermes-agent`](https://github.com/Webfold AI/hermes-agent) —
+  Webfold AI' agent runtime; uses `guardfold::Switchyard` for
+  frontier/local model routing decisions.
+- [`Webfold AI/sondera-coding-agent-hooks`](https://github.com/Webfold AI/sondera-coding-agent-hooks) —
+  Webfold AI' agent-hooks library; uses `guardfold` for the
+  per-hook pre/post admission check.
+- [`webfold-ai/caretaker`](https://github.com/webfold-ai/caretaker) —
+  the Webfold AI maintenance control plane (Renovate/Dependabot
+  equivalent). Audits this crate's dependencies on every CI run.
+
+See [`docs/PORTFOLIO.md`](./docs/PORTFOLIO.md) for the full
+cross-reference.
+
+## Development
+
+```bash
+git clone https://github.com/Webfold AI/guardfold.git
+cd guardfold
+cargo build --release
+cargo test --release
+```
 
 ## Measured state
 
