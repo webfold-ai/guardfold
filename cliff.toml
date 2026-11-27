@@ -1,8 +1,8 @@
 # configuration for https://github.com/orhun/git-cliff
 
 [remote.github]
-owner = "Ptyktos"
-repo = "ptyktos-coding-agent"
+owner = "webfold-ai"
+repo = "guardfold"
 
 [changelog]
 header = """

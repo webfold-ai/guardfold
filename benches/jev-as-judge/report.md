@@ -24,7 +24,7 @@
 ## How to reproduce
 
 ```
-cd /home/ctown/projects/auto/evals/jev-as-judge
+cd benches/jev-as-judge
 cargo run --release --bin jev-as-judge-bench
 ```
 

@@ -871,7 +871,7 @@ pub fn write_report_markdown(bench_root: &Path, rows: &[SplitResult]) -> Result<
 ## How to reproduce
 
 ```
-cd /home/ctown/projects/auto/evals/jev-as-judge
+cd benches/jev-as-judge
 cargo run --release --bin jev-as-judge-bench
 ```
 

@@ -1,6 +1,9 @@
 [workspace]
 resolver = "2"
-members = [".", "benches/jev-as-judge"]
+members = ["."]
+# The bench needs the private `modelfold` substrate, so it is its own workspace: a plain `cargo build` of this
+# repository must not need access to it. Build it with `cd benches/jev-as-judge && cargo build --release`.
+exclude = ["benches/jev-as-judge"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,7 +12,6 @@ license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-# The bench uses wirefold + modelfold as the substrate.
 wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "28d875794d4541eb952d23984be411348dc3f1c0", default-features = false, features = ["codec", "syntax"] }
 
 # ---------------------------------------------------------------------------
@@ -24,8 +26,8 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-# benches/jev-as-judge is its own workspace member; without this cargo also compiles its main.rs as a bench
-# of THIS crate (no wirefold/modelfold dependency here) and `cargo check --all-targets` fails.
+# benches/jev-as-judge is a separate workspace; without this cargo also compiles its main.rs as a bench
+# of THIS crate and `cargo check --all-targets` fails.
 autobenches = false
 description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by default."
 
@@ -45,13 +47,7 @@ default = []
 # admission guard.
 verdict-consult = ["dep:wirefold", "dep:reqwest"]
 # Same shape as `verdict-consult`: an optional, fail-open HTTP consult, this time with a
-# self-hosted `pii-svc` (github.com/sanguinehost/pii-svc) instead of `verdict`. Ported from
-# `Ptyktos/sentryfold`'s `pii_consult` module — see that module's own doc for why HTTP and not a
+# self-hosted `pii-svc` (`pii-svc`, now part of `webfold-ai/terredactal`) instead of `verdict`. Ported from
+# the former `sentryfold` repository's `pii_consult` module — see that module's own doc for why HTTP and not a
 # Cargo dependency on `pii-core`.
 pii-consult = ["dep:wirefold", "dep:reqwest"]
-
-# modelfold (the bench's substrate) depends on guardfold by git URL and rev; the bench also depends on this
-# checkout by path. Without this patch the graph holds two guardfolds (a git one and this one). The patch
-# maps modelfold's git reference onto this checkout.
-[patch."https://github.com/webfold-ai/guardfold"]
-guardfold = { path = "." }
