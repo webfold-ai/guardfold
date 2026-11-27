@@ -1,13 +1,13 @@
 # Contributing to `guardfold`
 
-`guardfold` is the Ptyktos substrate for split-conformal admission
+`guardfold` is the Webfold substrate for split-conformal admission
 guard + model-tier switchyard. The project is licensed under
-[Apache-2.0](./LICENSE) (the Ptyktos standard). Contributions
-follow the same rules as the rest of the Ptyktos ecosystem.
+[Apache-2.0](./LICENSE) (the Webfold standard). Contributions
+follow the same rules as the rest of the Webfold ecosystem.
 
 ## Code of conduct
 
-By participating, you agree to the Ptyktos project-wide terms: the
+By participating, you agree to the Webfold project-wide terms: the
 benches pass before PRs land, the bench's drift detector does not
 fire, and `[Unreleased]` in `CHANGELOG.md` describes every
 user-visible change.
@@ -15,7 +15,7 @@ user-visible change.
 ## Development setup
 
 ```bash
-git clone https://github.com/Ptyktos/guardfold.git
+git clone https://github.com/webfold-ai/guardfold.git
 cd guardfold
 cargo build --release
 cargo test --release

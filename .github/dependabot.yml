@@ -1,5 +1,5 @@
-# Dependabot configuration for the Ptyktos Rust projects. Runs alongside
-# the Ptyktos-wide `caretaker` (https://github.com/Ptyktos/caretaker) —
+# Dependabot configuration for the Webfold Rust projects. Runs alongside
+# the Webfold-wide `caretaker` (https://github.com/webfold-ai/caretaker) —
 # the latter is the canonical policy-driven maintenance control plane;
 # this dependabot is the fast-feedback layer that opens PRs on every
 # weekly cadence.
@@ -13,7 +13,7 @@ updates:
       day: "tuesday"
       time: "06:00"
       timezone: "UTC"
-    # Ptyktos uses caretakers to manage PRs across the org. Limit
+    # Webfold uses caretakers to manage PRs across the org. Limit
     # dependabot to bugfix + minor updates; caretakers handle major.
     allow:
       - dependency-type: "direct"

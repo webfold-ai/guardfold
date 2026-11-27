@@ -6,16 +6,16 @@
 # than the library-side surface.
 
 # Bench member
-/                                       @ptyktos/bench-maintainers
-/src/                                    @ptyktos/bench-maintainers
-/scripts/                                @ptyktos/bench-maintainers
-/splits/                                 @ptyktos/bench-maintainers
-/README.md                               @ptyktos/bench-maintainers
-/CHANGELOG.md                            @ptyktos/bench-maintainers
-/CONTRIBUTING.md                         @ptyktos/bench-maintainers
-/SECURITY.md                             @ptyktos/security
-/LICENSE                                 @ptyktos/legal
+/                                       @yokoszn
+/src/                                    @yokoszn
+/scripts/                                @yokoszn
+/splits/                                 @yokoszn
+/README.md                               @yokoszn
+/CHANGELOG.md                            @yokoszn
+/CONTRIBUTING.md                         @yokoszn
+/SECURITY.md                             @yokoszn
+/LICENSE                                 @yokoszn
 
 # Captures and infrastructure
-/.github/                                @ptyktos/devops
-/.github/workflows/                      @ptyktos/devops
+/.github/                                @yokoszn
+/.github/workflows/                      @yokoszn

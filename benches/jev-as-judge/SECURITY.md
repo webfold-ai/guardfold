@@ -46,7 +46,7 @@ threats are narrower because the bench surface is narrower.
 
 ## Reporting a vulnerability
 
-Same as the parent `guardfold/` repo: **`security@ptyktos.com`**.
+Same as the parent `guardfold/` repo: **`security@webfold.ai`**.
 Use the PGP key in `/docs/PGP-KEY.asc` (or request via the same
 alias if it's not yet public).
 

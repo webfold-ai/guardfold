@@ -56,32 +56,17 @@ and the headline [`BENCHMARKS.md`](./BENCHMARKS.md).
 
 ## Cross-links
 
-`guardfold` is one project in the broader Webfold AI portfolio:
+Consumers of `guardfold` that are named in their own manifests:
 
-- [`Webfold AI/modelfold`](https://github.com/Webfold AI/modelfold) — the
-  consumer that wraps `guardfold::Guard` in a multiclass GBM
-  distillation (AutoUnit). Path-dep on `guardfold` for the
-  `benches/jev-as-judge/` substrate.
-- [`Webfold AI/wimse`](https://github.com/Webfold AI/wimse) — Workload
-  Identity for Mesh Services; uses `guardfold` for the auth-guard
-  primitive in its session-bearer flow.
-- [`Webfold AI/hermes-agent`](https://github.com/Webfold AI/hermes-agent) —
-  Webfold AI' agent runtime; uses `guardfold::Switchyard` for
-  frontier/local model routing decisions.
-- [`Webfold AI/sondera-coding-agent-hooks`](https://github.com/Webfold AI/sondera-coding-agent-hooks) —
-  Webfold AI' agent-hooks library; uses `guardfold` for the
-  per-hook pre/post admission check.
-- [`webfold-ai/caretaker`](https://github.com/webfold-ai/caretaker) —
-  the Webfold AI maintenance control plane (Renovate/Dependabot
-  equivalent). Audits this crate's dependencies on every CI run.
-
-See [`docs/PORTFOLIO.md`](./docs/PORTFOLIO.md) for the full
-cross-reference.
+- [`webfold-ai/modelfold`](https://github.com/webfold-ai/modelfold) wraps `guardfold::Guard` in a multiclass GBM
+  distillation (AutoUnit). It is also the substrate the `benches/jev-as-judge/` bench runs against.
+- [`webfold-ai/autofold`](https://github.com/webfold-ai/autofold) uses the guard for split-conformal admission.
+- [`webfold-ai/ai-gateway`](https://github.com/webfold-ai/ai-gateway) uses `guardfold::Switchyard` for model-tier routing.
 
 ## Development
 
 ```bash
-git clone https://github.com/Webfold AI/guardfold.git
+git clone https://github.com/webfold-ai/guardfold.git
 cd guardfold
 cargo build --release
 cargo test --release
@@ -159,7 +144,7 @@ This repository is one part of the Webfold AI stack. The parts you need are **no
 | **the serving** — the engine, the gateway and this admission guard | [`webfold-ai/peregrine-ng`](https://github.com/webfold-ai/peregrine-ng), [`webfold-ai/ai-gateway`](https://github.com/webfold-ai/ai-gateway), [`webfold-ai/guardfold`](https://github.com/webfold-ai/guardfold) |
 | **the statistics** — the monoid, the Gram, the significance tests | [`webfold-ai/statfold`](https://github.com/webfold-ai/statfold) |
 | **the product** — the extraction engine | [`webfold-ai/webfold`](https://github.com/webfold-ai/webfold) |
-| **the HTTP substrate** — the small crates the API is composed of | [`Ptyktos/servelet`](https://github.com/Ptyktos/servelet) |
+| **the HTTP substrate** — the small crates the API is composed of | [`webfold-ai/servelet`](https://github.com/webfold-ai/servelet) |
 
 **The admission decisions belong in the event log.** `Switchyard::route` and `Guard::admits` are the
 points where a decision is made, and that decision is written to the durable event log of

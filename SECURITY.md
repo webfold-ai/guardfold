@@ -39,13 +39,11 @@ covers `guardfold` itself.
 
 ## Reporting a vulnerability
 
-Email: **`security@ptyktos.com`** (Ptyktos security alias). Use the
-Ptyktos PGP key for anything beyond trivially-sensitive material —
-the fingerprint is in `docs/PGP-KEY.asc` (or, if not yet public,
-request it via the same alias; Ptyktos will send it out-of-band).
+Report a suspected vulnerability privately: open a
+[GitHub security advisory](https://github.com/webfold-ai/guardfold/security/advisories/new), or email
+**`security@webfold.ai`**. Do not open a public issue for it.
 
-For non-sensitive issues, open a public GitHub issue
-at https://github.com/webfold-ai/guardfold/issues.
+For anything that is not a vulnerability, open a public issue at https://github.com/webfold-ai/guardfold/issues.
 
 ## Response targets
 
@@ -56,7 +54,7 @@ at https://github.com/webfold-ai/guardfold/issues.
 | Medium (subtle threshold drift, missing fail-closed) | 5d | 14d | 60d |
 | Low (perf regression, docs) | next release window | next release window | next release window |
 
-These are Ptyktos-internal targets, not contractual SLAs. Critical
+These are targets, not contractual SLAs. Critical
 issues are coordinated with downstream consumers (modelfold, webfold,
 autofold, verdict) on the security advisor list.
 

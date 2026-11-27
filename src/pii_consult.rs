@@ -1,9 +1,9 @@
 //! An optional, fail-open HTTP consult with a real, already-existing `pii-svc`
-//! (github.com/sanguinehost/pii-svc) instance — 30+ checksum-validated international ID types
+//! (`pii-svc`, now part of `webfold-ai/terredactal`) instance — 30+ checksum-validated international ID types
 //! (Luhn, mod-11, mod-97, Verhoeff, ISO 7064), secrets/API-key/JWT/PEM detection, real tests and
-//! benchmarks. Ported from `Ptyktos/sentryfold` (its `pii_consult` module) when that crate's two
+//! benchmarks. Ported from the former `sentryfold` repository (its `pii_consult` module) when that crate's two
 //! genuinely separate concerns were split by destination: prompt-injection detection went to
-//! `Ptyktos/telos` as `telos-injection` (a governance-loop concern), PII detection came here
+//! `webfold-ai/telos` as `telos-injection` (a governance-loop concern), PII detection came here
 //! because it's the exact same shape as this crate's own [`crate::verdict_consult`] — an optional,
 //! fail-open HTTP consult with a self-hosted decision service, gated behind its own feature so
 //! the guard/switchyard themselves stay zero-dependency for every other consumer.

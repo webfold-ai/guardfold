@@ -11,7 +11,7 @@ The bench itself lives at `benches/jev-as-judge/`. It reuses the
 JEV-as-a-Judge paper's reproducible split shapes
 (Li/Miao/Krishnan/Padman, arXiv:2609.26550) without reproducing
 TypeSafe or Laya call patterns under proprietary terms — every
-back-end in the bench is either (a) the Ptyktos substrate itself,
+back-end in the bench is either (a) the Webfold substrate itself,
 (b) a runnable open-source clone of the competitor with its own
 HTTP API surface, or (c) a documented published-number fallback.
 
@@ -111,7 +111,7 @@ Reports:
 each of those consumers wanted the split-conformal admission guard + tier switchyard
 without pulling in 900+ files of `modelfold`. Standing up an
 independent bench here is the natural follow-on: the bench is the
-public claim that `guardfold` is the boundary that Ptyktos ships,
+public claim that `guardfold` is the boundary that Webfold ships,
 not a wrapper buried inside a larger framework.
 
 `conduit` / `telos` / `iotadb` (the ontology) all already call into
@@ -123,8 +123,6 @@ standalone comparability story for the substrate they all share.
 `Apache-2.0`, the same license in use across the Webfold AI ecosystem
 (`talon`, `webfold`, `caretaker`, `glossa`, `apeiron`). See `LICENSE` at the repo root.
 
-The `publish = false` flag in `Cargo.toml` is the actual gate on
-public availability — it's a one-line flip plus `cargo publish`
-once the Ptyktos governance call to take `guardfold` public is made.
-At that point the bench is `cargo install jev-as-judge-bench`
-without any other code change.
+The `publish = false` flag in `Cargo.toml` keeps the crate off crates.io until a release is cut on purpose; it is a
+one-line flip plus `cargo publish`. The bench is a separate workspace (it needs the `modelfold` substrate), so a plain
+`cargo build` of this repository does not require it.
