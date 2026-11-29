@@ -36,7 +36,7 @@ detector reports CLEAN, the PR is good to merge.
 ## Capture scripts
 
 `scripts/capture_laya.py`, `scripts/capture_jev.py`,
-`scripts/capture_competitor.py` — one-shot offline captures. The
+`scripts/capture_competitor.py` — one-shot captures, produced locally and never committed (git-ignored). The
 Rust consumer reads their NDJSON output; the bench itself is
 offline-only (no Python in the binary, no `reqwest`).
 

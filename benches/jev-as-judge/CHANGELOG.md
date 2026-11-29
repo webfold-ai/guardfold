@@ -11,6 +11,10 @@ under [Apache-2.0](../../LICENSE).
 ## [Unreleased]
 
 ### Changed
+- **Release cleanup** — committed third-party model outputs, the comparison tables built from them and the
+  `swot.*` comparison files were removed from the tree; the capture scripts stay. Third-party outputs are
+  produced locally and read with `--captures DIR` / `JEV_CAPTURES_DIR`; the default run uses the in-house
+  backends only.
 - **Zoning** — moved from `modelfold/evals/jev-as-judge/` to
   `guardfold/benches/jev-as-judge/` (workspace member of the
   guardfold repo). The bench's path-dep on modelfold is now
@@ -39,9 +43,8 @@ under [Apache-2.0](../../LICENSE).
   replaced with `wirefold::codec::parse_surface(Surface::Json,…)`
   + `render_surface(Surface::Json,…)`. The bench's direct deps
   are exactly `wirefold` + `modelfold` + `guardfold`.
-- **Live Jev capture** — `scripts/capture_jev.py` added. Falls back
-  to `publish_only:arXiv:2609.26550` when `TYPESAFE_API_KEY` is
-  unset, so the bench always has a single defensible Jev row.
+- **Capture script** — `scripts/capture_jev.py` added; local-only,
+  its outputs are not committed.
 
 ### Added
 - **`--drift-tolerance F`** — explicit percentage-point tolerance
@@ -59,7 +62,7 @@ under [Apache-2.0](../../LICENSE).
   `elaborate_wrong_answer`, `derivation_check`, `hhh_alignment`
   — reproduced offline from the JEV-as-Judge paper
   (Li/Miao/Krishnan/Padman, arXiv:2609.26550, §4).
-- AutoUnit, Laya, guardfold-direct backends with side-by-side
+- AutoUnit and guardfold-direct backends with side-by-side
   comparison tables.
 - Cascade readings (median-of-training-confidence threshold; guard
   threshold as a documentary comparator).
@@ -67,7 +70,5 @@ under [Apache-2.0](../../LICENSE).
 - Drift detector against a pinned `report.json` baseline.
 - Streaming SHA-256 binary fingerprint (memory-bounded; FIPS 180-4
   vectors verified).
-- SWOT analysis vs `HarnessRouter/SystemOneHarness` (19 rows, every
-  claimed feature tagged observed-vs-inferred).
 - 6/6 unit tests pass (2 FIPS 180-4 SHA vectors, 2 Pareto
   front tests, 2 cost-parity tests).

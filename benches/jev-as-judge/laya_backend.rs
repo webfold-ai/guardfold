@@ -1,14 +1,13 @@
-//! `laya_backend` — read the Laya outputs captured offline by
-//! `scripts/capture_laya.py` and reproduce Laya's decisions as a
-//! [`crate::Backend`] impl. Pure wirefold parsing + pure wirefold
-//! rendering; no Python, no reqwest, no serde_json, no HF access
-//! needed at run time.
+//! `laya_backend` — read third-party model outputs captured locally by
+//! `scripts/capture_laya.py`. Pure wirefold parsing + pure wirefold
+//! rendering; no Python, no reqwest, no serde_json, no network needed at
+//! run time.
 //!
-//! The capture script pulls Laya's English checkpoint from HuggingFace ONCE,
-//! records predictions to `splits/<name>/laya_outputs.jsonl`. After that,
-//! the Rust bench just reads the captured lines. A drift between Laya
-//! capture-date and the current bench run is detected and emitted
-//! (per-split file mtime mismatch surfaces in `summary`).
+//! The captured files (`<captures dir>/<split>/laya_outputs.jsonl` and
+//! `laya_summary.json`) are produced on the operator's machine and are NOT
+//! part of this repository. Point the bench at them with `--captures DIR`
+//! or `JEV_CAPTURES_DIR`; without either, this module is not exercised and
+//! the default run uses the in-house backends only.
 
 use std::collections::HashMap;
 use std::fs;
@@ -24,7 +23,7 @@ use crate::run_eval::{
 
 /// One Laya decision for one test case, read off `laya_outputs.jsonl`.
 #[derive(Clone, Debug)]
-#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
+#[allow(dead_code)] // kept for the JSON record shape; not read by the default run
 pub struct LayaCase {
     pub text: String,
     pub gold: usize,
@@ -38,7 +37,7 @@ pub struct LayaCase {
 
 /// One capture-summary line read off `<split>/laya_summary.json`.
 #[derive(Clone, Debug)]
-#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
+#[allow(dead_code)] // kept for the JSON record shape; not read by the default run
 pub struct LayaSummary {
     pub split: String,
     pub n_test: usize,
@@ -163,7 +162,7 @@ pub fn read_laya_summary(path: &Path) -> Result<LayaSummary, String> {
 /// `run_eval::run_one_split`'s aggregation, but uses the captured
 /// `(text, gold, predicted, confidence)` tuples verbatim rather than
 /// re-running inference.
-#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
+#[allow(dead_code)] // kept for the JSON record shape; not read by the default run
 pub fn laya_split_result(
     split_name: &str,
     cases: &[LayaCase],
@@ -281,33 +280,30 @@ pub fn laya_split_result(
     }
 }
 
-/// Emit a side-by-side report that lists AutoUnit and Laya per split
-/// with admitted-accuracy, admit_rate, and ECE side by side. The
-/// JSON sidecar goes to `laya_vs_autounit.json` and the markdown to
-/// `laya_vs_autounit.md`.
+/// Emit a side-by-side table of AutoUnit and the locally captured outputs
+/// per split. Written into `out_dir` (the captures directory), never into
+/// the repository: `captures_vs_autounit.{md,json}`.
 pub fn write_laya_comparison(
-    bench_root: &Path,
+    out_dir: &Path,
     auto_results: &[SplitResult],
     laya_results: &[(String, Vec<LayaCase>, LayaSummary, Vec<String>)],
 ) -> Result<(), String> {
-    let path_md = bench_root.join("laya_vs_autounit.md");
+    let path_md = out_dir.join("captures_vs_autounit.md");
     let mut f = fs::File::create(&path_md).map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
-    writeln!(f, "# Laya vs AutoUnit — regression comparison\n\n")
+    writeln!(f, "# Local capture vs AutoUnit (local file, not published)\n\n")
         .map_err(|e| format!("writing {path_md:?}: {e}"))?;
     writeln!(
         f,
-        "Laya is captured by `scripts/capture_laya.py` (one-shot Python that runs\n\
-         Laya's Router.predict on every JEV-bench test row and saves the\n\
-         decisions). The Rust bench consumes the captured NDJSON with\n\
-         wirefold's codec — no Python in the binary, no reqwest, no\n\
-         HF access.\n\n"
+        "Method: the captured decisions were produced by `scripts/capture_laya.py` on\n\
+         this machine, on the repository's synthetic test rows. This table is a\n\
+         local regression record, not an evaluation of the captured model.\n\n"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
     writeln!(
         f,
-        "| split | AutoUnit acc (admitted) | Laya acc | Δ (auto - laya) | Laya mean conf |"
+        "| split | AutoUnit acc (admitted) | captured acc | delta | captured mean conf |"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
     writeln!(f, "|---|---:|---:|---:|---:|").map_err(|e| format!("writing {path_md:?}: {e}"))?;
@@ -354,14 +350,11 @@ pub fn write_laya_comparison(
         f,
         "\n## Reading\n\n\
          The AutoUnit column is what `cargo run --release` produces on this\n\
-         machine (deterministic across runs); the Laya column is what Laya's\n\
-         `Router.predict` produces on its English checkpoint at capture time.\n\
-         Different backends, different substrate; the comparison is structural,\n\
-         not a regression check that Laya has changed.\n"
+         machine; the captured column is read from the local capture files.\n"
     )
     .map_err(|e| format!("writing {path_md:?}: {e}"))?;
 
-    let path_json = bench_root.join("laya_vs_autounit.json");
+    let path_json = out_dir.join("captures_vs_autounit.json");
     let body = ht_obj(&[("splits".into(), ht_arr(&entries))]);
     fs::write(&path_json, render_json(&body).into_bytes())
         .map_err(|e| format!("writing {path_json:?}: {e}"))?;

@@ -9,8 +9,8 @@
 #     guardfold-bench:latest --backend=both --baseline=/data/report.json
 #
 # The container has no network egress — captures are operator-supplied
-# (the operator runs `capture_laya.py` / `capture_jev.py` outside the
-# image and binds the result in). The bench itself is offline-only.
+# (the operator runs the `scripts/capture_*.py` procedures outside the
+# image and binds the result in with --captures DIR). The bench itself is offline-only.
 
 # ============================================================================
 # Stage 1: builder. Pinned to the same toolchain the bench's
@@ -82,7 +82,7 @@ ENV PATH=/usr/local/bin:/usr/bin:/bin
 # HEALTHCHECK not applicable.
 
 LABEL org.opencontainers.image.title="guardfold-bench" \
-      org.opencontainers.image.description="guardfold::Guard + JEV-as-Judge comparability bench, multi-backend (AutoUnit, guardfold-direct, Laya, Jev publish-only)" \
+      org.opencontainers.image.description="guardfold::Guard + JEV-as-Judge comparability bench, multi-backend (AutoUnit, guardfold-direct)" \
       org.opencontainers.image.source="https://github.com/webfold-ai/guardfold" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.vendor="Webfold"

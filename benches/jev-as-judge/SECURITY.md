@@ -1,7 +1,7 @@
 # Security policy — `jev-as-judge-bench`
 
 The bench is a read-only harness: it ingests captured decisions
-from `splits/<name>/{laya,jev,...}_outputs.jsonl`, runs them
+from a local captures directory (`--captures DIR`; optional), runs them
 through the same comparability scoring, and emits reports. The
 bench itself does not call out to any network.
 
@@ -12,11 +12,11 @@ threats are narrower because the bench surface is narrower.
 ## Threat model
 
 1. **Captured JSONL tampering.** If a malicious operator edits
-   `splits/<name>/laya_outputs.jsonl` to claim higher accuracy,
+   a captured `<split>/*_outputs.jsonl` to claim higher accuracy,
    the drift detector against `report.json` baseline won't fire
-   (drift is per-split on AutoUnit, not on Laya). Mitigations:
-   bench artefacts are committed to git, so any tampering is in
-   the audit log; CI pins them via the `Pin new baseline` step.
+   (drift is per-split on AutoUnit, not on captures). Mitigations:
+   captures are local and never committed; the committed baseline is
+   pinned in git via the `Pin new baseline` step.
 2. **JSON parse crash.** `parse_surface(Surface::Json,…)`
    errors on malformed input rather than panicking. The bench
    surfaces those as a per-row error in the report (the report
@@ -35,9 +35,9 @@ threats are narrower because the bench surface is narrower.
 
 ## Out of scope
 
-- The `scripts/capture_jev.py` and `scripts/capture_laya.py`
+- The `scripts/capture_*.py`
   scripts DO call out to a network when their respective
-  environment variables (`TYPESAFE_API_KEY`, `HF_TOKEN`) are set.
+  environment variables (for example `TYPESAFE_API_KEY`, `HF_TOKEN`) are set.
   They are operator-side tooling, not the bench binary. Their
   security profile is whatever their network call surface
   provides; the bench does not inherit their risk.

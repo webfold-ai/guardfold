@@ -2,19 +2,16 @@
 # check against the latest committed `report.json`. Triggered manually
 # (workflow_dispatch) and on changes to the bench's Rust source.
 #
-# Capture step: workflow_dispatch-only, gated on env vars. The
-# bench itself runs without network (the Laya/Jev/competitor captures
-# happen out-of-band and live in `benches/jev-as-judge/splits/<name>/`):
+# Capture step: workflow_dispatch-only, gated on env vars. The bench
+# itself runs without network and on the in-house backends alone. Third-party
+# captures are produced out-of-band (or by the optional steps below, on the
+# runner only), are never committed, and are read with --captures DIR or
+# JEV_CAPTURES_DIR:
 #
-#   CAPTURE_LAYA=1 (and any HF token in HF_TOKEN if a re-capture is
-#                     wanted — otherwise the committed captures are used
-#                     as-is).
-#   CAPTURE_JEV=1 plus TYPESAFE_API_KEY to re-capture Jev (or fall
-#                     back to paper-published numbers when the key is
-#                     unset, see capture_jev.py).
+#   CAPTURE_LAYA=1 (and HF_TOKEN for the model download)
+#   CAPTURE_JEV=1 plus TYPESAFE_API_KEY
 #   CAPTURE_COMPETITOR=1 plus COMPETITOR_NAME / COMPETITOR_BASE_URL /
-#   COMPETITOR_MODEL / COMPETITOR_API_KEY to re-capture a fresh
-#                     competitor baseline.
+#   COMPETITOR_MODEL / COMPETITOR_API_KEY
 name: jev-as-judge-bench
 on:
   push:

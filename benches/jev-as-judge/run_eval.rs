@@ -1383,7 +1383,7 @@ pub fn write_cases_ndjson(bench_root: &Path, cases: &[SyntaxTerm]) -> Result<(),
     Ok(())
 }
 
-/// Cross-split aggregate row (Low-impact Opportunity #4 in `swot.md`).
+/// Cross-split aggregate row.
 /// One macro number across all split results, plus the simple mean of
 /// admit_rate / ECE so a one-glance read of `report.md`'s top works
 /// for headline ranking. Not a fancy weighted average — each split
@@ -1441,7 +1441,7 @@ impl CrossSplitSummary {
 /// "any class regressed by more than `tolerance_pp`".
 ///
 /// The threshold is in percentage points (pp). The default 5pp matches
-/// the value in the SWOT row; a tighter floor is callable directly.
+/// the default value; a tighter floor is callable directly.
 pub fn drift_report(
     baseline_path: &Path,
     current: &[SplitResult],

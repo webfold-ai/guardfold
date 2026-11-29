@@ -2,10 +2,10 @@
 //! `modelfold::auto::AutoUnit`.
 //!
 //! The JEV paper (Li/Miao/Krishnan/Padman, arXiv:2609.26550, "JEV-as-a-Judge:
-//! Accept When Confident, Escalate When Unsure", Sept 22 2026) reports that
-//! TypeSafe's Jev, used as a decision-only LLM judge, lands within 3pp of the
-//! SOTA LLM judge at 0.36% of cost; the cascade "accept confident, escalate
-//! uncertain" retains 99% of the SOTA accuracy at lower cost.
+//! Accept When Confident, Escalate When Unsure", Sept 22 2026) argues
+//! that a small decision-only judge can accept confident cases and
+//! escalate uncertain ones at a fraction of the cost of a large judge; this
+//! bench reproduces the accept/escalate setup on synthetic data.
 //!
 //! The substrate is the same in closed form here: [`modelfold::auto::AutoUnit`]
 //! has [`modelfold::auto::Decision::FastPath`] (the Choice-shaped argmax read),
@@ -33,8 +33,6 @@ mod guardfold_backend;
 mod laya_backend;
 #[path = "run_eval.rs"]
 mod run_eval;
-#[path = "swot.rs"]
-mod swot;
 
 use std::env;
 use std::fs;
@@ -56,10 +54,7 @@ fn bench_root() -> PathBuf {
         })
 }
 
-/// Subcommand dispatch:
-///   `--swot`       \u2014 write swot.{md,json} and exit (no bench run)
-///   `--swot-run`   \u2014 run the bench and write swot.{md,json} alongside it
-///   no flag        \u2014 original behaviour: run the bench
+/// Entry point: runs the bench. Optional flags are listed in the README.
 fn main() {
     let t0 = Instant::now();
     let mut args = env::args().skip(1);
@@ -74,6 +69,7 @@ fn main() {
     let mut cost_region_rate: Option<f64> = None;
     let mut backend_arg: Option<String> = None;
     let mut drift_tolerance_pp: Option<f64> = None;
+    let mut captures_arg: Option<String> = None;
     let mut positional: Vec<String> = Vec::new();
     while let Some(a) = args.next() {
         let parsed = |s: &str| s.parse::<f64>().ok();
@@ -87,6 +83,10 @@ fn main() {
             backend_arg = Some(rest.to_string());
         } else if let Some(rest) = a.strip_prefix("--drift-tolerance=") {
             drift_tolerance_pp = parsed(rest);
+        } else if let Some(rest) = a.strip_prefix("--captures=") {
+            captures_arg = Some(rest.to_string());
+        } else if a == "--captures" {
+            captures_arg = args.next();
         } else if a == "--baseline" {
             drift_baseline = args.next().map(PathBuf::from);
         } else if a == "--watts" {
@@ -108,30 +108,10 @@ fn main() {
     let cost_parity_enabled = cost_watts.is_some() || cost_region_rate.is_some();
     let first = positional.first().cloned();
 
-    match first.as_deref() {
-        Some("--swot") => {
-            let bench_dir = bench_root();
-            let rendered = swot::write_swot(&bench_dir).unwrap_or_else(|e| {
-                eprintln!("swot: {e}");
-                std::process::exit(1);
-            });
-            println!(
-                "=== jev-as-judge-bench (--swot) ===\nbench dir: {}\n{}",
-                bench_dir.display(),
-                rendered
-            );
-            return;
-        }
-        Some("--swot-run") => {
-            // fall through; the bench block below also writes the SWOT at
-            // the end so the analysis is always next to a fresh report.
-        }
-        _ => { /* fall through to bench */ }
-    }
 
     // CLI: split names (each runs separately), or "all" (default).
     let split_filter: Option<Vec<String>> = match first.as_deref() {
-        None | Some("all") | Some("--swot-run") => None,
+        None | Some("all") => None,
         Some(other) => Some(other.split(',').map(String::from).collect()),
     };
     let bench_dir = bench_root();
@@ -208,7 +188,7 @@ fn main() {
         }
 
         // ---- Pareto front ----
-        // Mid-impact opportunity from SWOT: one Pareto-frontier table per
+        // One Pareto-frontier table per
         // Pareto run, ranked ascending by admit_rate. The structure of
         // the implementation lets it work even for a one-row sweep
         // (every row is its own frontier) — degenerate but well-defined.
@@ -227,7 +207,7 @@ fn main() {
     }
 
     // ---- cases.ndjson — one JSON line per held-out test row ----
-    // (SWOT row: High-impact opportunity. Pairs with `report.json` for
+    // (Pairs with `report.json` for
     // tooling that doesn't want to re-run the model.)
     let all_cases: Vec<wirefold::codec::SyntaxTerm> = report_rows
         .iter()
@@ -285,11 +265,11 @@ fn main() {
     );
 
     // ---- Drift report against an optional baseline report.json ----
-    // (SWOT row: no-guard-CI weakness, partially closed.)
+    // (CI guard on drift.)
     let mut drift_exit = false;
     if let Some(baseline) = drift_baseline.as_ref() {
         // `--drift-tolerance F` overrides the 5pp default. The flag is
-        // unit-stamped as percentage points (matching how SWOT row #2
+        // unit-stamped as percentage points (matching the
         // describes it): `--drift-tolerance 1` means "any per-class F1
         // regression over 1pp fails the gate".
         let tol_pp = drift_tolerance_pp.unwrap_or(5.0);
@@ -309,7 +289,7 @@ fn main() {
                     tol_pp,
                     if d.is_clean() { "CLEAN" } else { "REGRESSION" }
                 );
-                // Append to the SWOT output for archival, but the load-%
+                // Append for archival, but the load-%
                 // bearing decision is the exit code below.
                 let dm = d.render_markdown();
                 let dp = bench_dir.join("drift.md");
@@ -324,75 +304,69 @@ fn main() {
         }
     }
 
-    // ---- SWOT analysis (always paired with a fresh bench run) ----
-    if let Err(e) = swot::write_swot(&bench_dir) {
-        eprintln!("warn: swot not written: {e}");
-    } else {
-        println!(
-            "swot: wrote swot.md + swot.json ({} upstream-reference rows)",
-            swot::swot_matrix().rows.len()
-        );
-    }
-
     // ---- Append cross-split summary at the top of report.md ----
     if let Err(e) = append_cross_split_to_report(&bench_dir, &summary) {
         eprintln!("warn: cross-split summary not appended: {e}");
     }
 
-    // ---- Laya vs AutoUnit regression comparison ----
-    // Reads `splits/<name>/{laya_outputs.jsonl,laya_summary.json}` (the
-    // pre-captured Laya decisions from `scripts/capture_laya.py`)
-    // and emits `laya_vs_autounit.{md,json}` next to `report.md`.
-    // The Python side runs once and lives outside the bench binary;
-    // the Rust side is wirefold-only.
-    let mut laya_pairs: Vec<(
-        String,
-        Vec<laya_backend::LayaCase>,
-        laya_backend::LayaSummary,
-        Vec<String>,
-    )> = Vec::new();
-    let mut missing: Vec<String> = Vec::new();
-    for split in &splits {
-        let split_name = split.name.clone();
-        let out_p = bench_dir
-            .join("splits")
-            .join(&split_name)
-            .join("laya_outputs.jsonl");
-        let sum_p = bench_root()
-            .join("splits")
-            .join(&split_name)
-            .join("laya_summary.json");
-        if !out_p.exists() || !sum_p.exists() {
-            missing.push(split_name);
-            continue;
-        }
-        let class_names = split.class_names.clone();
-        match (
-            laya_backend::read_laya_outputs(&out_p),
-            laya_backend::read_laya_summary(&sum_p),
-        ) {
-            (Ok(cases), Ok(summary)) => laya_pairs.push((split_name, cases, summary, class_names)),
-            (Err(e), _) | (_, Err(e)) => {
-                eprintln!("warn: laya read failed for {}: {e}", split_name);
+    // ---- Optional: locally captured third-party outputs ----
+    // Third-party model outputs are produced on the operator's machine by
+    // `scripts/capture_laya.py` and are NOT part of this repository. Point
+    // the bench at them with `--captures DIR` or `JEV_CAPTURES_DIR`
+    // (layout: `DIR/<split>/{laya_outputs.jsonl,laya_summary.json}`). With
+    // neither set, this step is skipped and the run uses the in-house
+    // backends only. A given directory that lacks the files is an error.
+    let captures_dir: Option<PathBuf> = captures_arg
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("JEV_CAPTURES_DIR").map(PathBuf::from));
+    match captures_dir {
+        None => println!("captures: none requested (set --captures DIR or JEV_CAPTURES_DIR); in-house backends only"),
+        Some(dir) => {
+            let mut laya_pairs: Vec<(
+                String,
+                Vec<laya_backend::LayaCase>,
+                laya_backend::LayaSummary,
+                Vec<String>,
+            )> = Vec::new();
+            for split in &splits {
+                let split_name = split.name.clone();
+                let out_p = dir.join(&split_name).join("laya_outputs.jsonl");
+                let sum_p = dir.join(&split_name).join("laya_summary.json");
+                if !out_p.exists() || !sum_p.exists() {
+                    eprintln!(
+                        "error: --captures {}: missing {} or {} (third-party outputs are produced locally with scripts/capture_laya.py and are not published)",
+                        dir.display(),
+                        out_p.display(),
+                        sum_p.display()
+                    );
+                    std::process::exit(2);
+                }
+                let class_names = split.class_names.clone();
+                match (
+                    laya_backend::read_laya_outputs(&out_p),
+                    laya_backend::read_laya_summary(&sum_p),
+                ) {
+                    (Ok(cases), Ok(summary)) => {
+                        laya_pairs.push((split_name, cases, summary, class_names))
+                    }
+                    (Err(e), _) | (_, Err(e)) => {
+                        eprintln!("error: capture read failed for {}: {e}", split_name);
+                        std::process::exit(2);
+                    }
+                }
+            }
+            match laya_backend::write_laya_comparison(&dir, &report_rows, &laya_pairs) {
+                Ok(()) => println!(
+                    "captures: wrote captures_vs_autounit.{{md,json}} into {} across {} splits",
+                    dir.display(),
+                    laya_pairs.len()
+                ),
+                Err(e) => {
+                    eprintln!("error: captures comparison not written: {e}");
+                    std::process::exit(2);
+                }
             }
         }
-    }
-    if !laya_pairs.is_empty() {
-        if let Err(e) = laya_backend::write_laya_comparison(&bench_dir, &report_rows, &laya_pairs) {
-            eprintln!("warn: laya_vs_autounit.* not written: {e}");
-        } else {
-            println!(
-                "laya_vs_autounit: wrote {{md,json}} across {} splits{}",
-                laya_pairs.len(),
-                if missing.is_empty() {
-                    String::new()
-                } else {
-                    format!(" (no laya capture for: {})", missing.join(", "))
-                }
-            );
-        }
-    } else {
-        println!("laya_vs_autounit: skipped — no splits with laya_outputs.jsonl on disk");
     }
 
     // ---- guardfold-direct substrate (the actual guard under test) ----

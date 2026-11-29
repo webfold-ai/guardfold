@@ -10,14 +10,12 @@ under the [Apache-2.0](./LICENSE) license.
 
 ### Added
 - **`benches/jev-as-judge/`** — workspace-member benchmark. Reproduces the
-  JEV-as-Judge paper (Li/Miao/Krishnan/Padman, arXiv:2609.26550) against the
-  `guardfold::Guard` substrate; three backends (closed-form
-  `modelfold::auto::AutoUnit`, `guardfold::Guard` direct, live
-  `NandhaKishorM/laya` capture) plus a documented
-  `TypeSafe/Jev` publish-only fallback. See
-  [`benches/jev-as-judge/BENCHMARKS.md`](./benches/jev-as-judge/BENCHMARKS.md)
-  and [`BENCHMARKS.md`](./BENCHMARKS.md) for the public comparability
-  claim.
+  setup of the JEV-as-Judge paper (Li/Miao/Krishnan/Padman, arXiv:2609.26550)
+  against the `guardfold::Guard` substrate with two in-house backends
+  (closed-form `modelfold::auto::AutoUnit` and `guardfold::Guard` direct) on
+  synthetic splits. Third-party model outputs are produced locally by the
+  capture scripts, read with `--captures DIR`, and are not published. See
+  [`BENCHMARKS.md`](./BENCHMARKS.md).
 - **`verdict_consult` feature** (renamed from `tim_consult`) — opt-in
   HTTP consult with a self-hosted `verdict` decision service that can raise
   (never lower) a `Switchyard`'s tier floor before `route` runs. Pulls
