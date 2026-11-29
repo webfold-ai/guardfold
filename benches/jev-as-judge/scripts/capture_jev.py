@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Capture TypeSafe Jev on the JEV-bench test splits.
 
-This mirrors `capture_laya.py` but talks to TypeSafe AI's HTTP API
+This talks to TypeSafe AI's HTTP API
 endpoint (`https://api.typesafe.ai/v1/systemone`) via jev-clone's
 `backends.jev.JevBackend`. Jev expects three typed `choice` questions
 in one call and returns a per-question calibrated probability
-distribution — same shape as Laya, so the Rust consumer reads its
+distribution — NDJSON, so a consumer can read its
 captures identically.
 
 Pre-conditions for a real run:
@@ -21,7 +21,7 @@ limitation branch (not faked) so the bench still has a single
 defensible number per split for Jev.
 
 Output: `splits/<name>/jev_outputs.jsonl` (NDJSON, same shape as
-Laya) plus `splits/<name>/jev_summary.json`.
+other captures) plus `splits/<name>/jev_summary.json`.
 """
 from __future__ import annotations
 import json
@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # benches/jev-as-judge/
 
-# Same question schemas across both Laya and Jev: the JEV paper
+# Same question schemas across captures: the JEV paper
 # uses the same instructions; we keep the bench inputs consistent.
 CHOICE_QUESTIONS = {
     "fact_verification": ("Does the passage quoted in `Claim:` support the claim, or contradict it?",

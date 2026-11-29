@@ -35,7 +35,7 @@ detector reports CLEAN, the PR is good to merge.
 
 ## Capture scripts
 
-`scripts/capture_laya.py`, `scripts/capture_jev.py`,
+`scripts/capture_jev.py`,
 `scripts/capture_competitor.py` — one-shot captures, produced locally and never committed (git-ignored). The
 Rust consumer reads their NDJSON output; the bench itself is
 offline-only (no Python in the binary, no `reqwest`).
@@ -46,7 +46,7 @@ If you add a new capture script:
   record per test row) and `splits/<name>/<backend>_summary.json`
   (per-split accuracy / mean_conf / wall_secs).
 - The Rust consumer must read it via the wirefold codec
-  (not `serde_json`); the `laya_backend.rs::read_laya_outputs`
+  (not `serde_json`); the `guardfold_backend.rs` reader
   function is the template.
 
 ## Commit messages

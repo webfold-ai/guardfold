@@ -16,8 +16,6 @@ pareto.json
 pareto.md
 drift.md
 guardfold_direct.md
-splits/*/laya_outputs.jsonl
-splits/*/laya_summary.json
 splits/*/jev_outputs.jsonl
 splits/*/jev_summary.json
 

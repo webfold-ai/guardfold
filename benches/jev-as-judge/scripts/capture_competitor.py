@@ -17,7 +17,7 @@ Usage:
         python scripts/capture_competitor.py
 
 Network is required at run time (one HTTP POST per test item). The
-captured NDJSON files are read by the Rust bench (laya_backend.rs's
+captured NDJSON files are read by the Rust bench (the bench's
 analog-shape consumer) — pure hashtrinity-only parse, no Python in
 the binary.
 """
@@ -88,8 +88,8 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
-    if name in {"jev", "laya"}:
-        print(f"err: {name} is the wrong script; use capture_laya.py", file=sys.stderr)
+    if name == "jev":
+        print(f"err: {name} is the wrong script; use capture_jev.py", file=sys.stderr)
         return 2
 
     if not SPLITS_DIR.is_dir():

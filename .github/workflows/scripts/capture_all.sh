@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# capture_all.sh — opt-in Laya + Jev + competitor re-capture for the
+# capture_all.sh — opt-in Jev + competitor re-capture for the
 # JEV-bench under guardfold/benches/jev-as-judge/scripts/. Gated
 # entirely by env vars: when the relevant vars are unset, the
 # corresponding capture step is skipped silently.
 #
 # Run from the bench dir:
-#   CAPTURE_LAYA=1 ./scripts/capture_all.sh
 #   CAPTURE_JEV=1 \
 #     TYPESAFE_API_KEY=$TYPESAFE_API_KEY \
 #     ./scripts/capture_all.sh
@@ -24,12 +23,6 @@ set -euo pipefail
 bench="$(dirname "$(readlink -f "$0")")/../benches/jev-as-judge"
 scripts="$bench/scripts"
 
-if [ "${CAPTURE_LAYA:-0}" = "1" ]; then
-  if [ -d "$bench/../../.venv" ]; then
-    source "$bench/../../.venv/bin/activate"
-  fi
-  python3 "$scripts/capture_laya.py" "$@"
-fi
 
 if [ "${CAPTURE_JEV:-0}" = "1" ]; then
   if [ -z "${TYPESAFE_API_KEY:-}" ]; then

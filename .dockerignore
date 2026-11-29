@@ -19,11 +19,8 @@ benches/jev-as-judge/alpha_sweep.json
 benches/jev-as-judge/pareto.json
 benches/jev-as-judge/pareto.md
 benches/jev-as-judge/drift.md
-benches/jev-as-judge/laya_vs_autounit.md
 benches/jev-as-judge/guardfold_direct.md
 benches/jev-as-judge/swot.md
-benches/jev-as-judge/splits/*/laya_outputs.jsonl
-benches/jev-as-judge/splits/*/laya_summary.json
 benches/jev-as-judge/splits/*/jev_outputs.jsonl
 benches/jev-as-judge/splits/*/jev_summary.json
 

@@ -29,8 +29,6 @@
 mod cascade;
 #[path = "guardfold_backend.rs"]
 mod guardfold_backend;
-#[path = "laya_backend.rs"]
-mod laya_backend;
 #[path = "run_eval.rs"]
 mod run_eval;
 
@@ -69,7 +67,6 @@ fn main() {
     let mut cost_region_rate: Option<f64> = None;
     let mut backend_arg: Option<String> = None;
     let mut drift_tolerance_pp: Option<f64> = None;
-    let mut captures_arg: Option<String> = None;
     let mut positional: Vec<String> = Vec::new();
     while let Some(a) = args.next() {
         let parsed = |s: &str| s.parse::<f64>().ok();
@@ -83,10 +80,6 @@ fn main() {
             backend_arg = Some(rest.to_string());
         } else if let Some(rest) = a.strip_prefix("--drift-tolerance=") {
             drift_tolerance_pp = parsed(rest);
-        } else if let Some(rest) = a.strip_prefix("--captures=") {
-            captures_arg = Some(rest.to_string());
-        } else if a == "--captures" {
-            captures_arg = args.next();
         } else if a == "--baseline" {
             drift_baseline = args.next().map(PathBuf::from);
         } else if a == "--watts" {
@@ -307,66 +300,6 @@ fn main() {
     // ---- Append cross-split summary at the top of report.md ----
     if let Err(e) = append_cross_split_to_report(&bench_dir, &summary) {
         eprintln!("warn: cross-split summary not appended: {e}");
-    }
-
-    // ---- Optional: locally captured third-party outputs ----
-    // Third-party model outputs are produced on the operator's machine by
-    // `scripts/capture_laya.py` and are NOT part of this repository. Point
-    // the bench at them with `--captures DIR` or `JEV_CAPTURES_DIR`
-    // (layout: `DIR/<split>/{laya_outputs.jsonl,laya_summary.json}`). With
-    // neither set, this step is skipped and the run uses the in-house
-    // backends only. A given directory that lacks the files is an error.
-    let captures_dir: Option<PathBuf> = captures_arg
-        .map(PathBuf::from)
-        .or_else(|| env::var_os("JEV_CAPTURES_DIR").map(PathBuf::from));
-    match captures_dir {
-        None => println!("captures: none requested (set --captures DIR or JEV_CAPTURES_DIR); in-house backends only"),
-        Some(dir) => {
-            let mut laya_pairs: Vec<(
-                String,
-                Vec<laya_backend::LayaCase>,
-                laya_backend::LayaSummary,
-                Vec<String>,
-            )> = Vec::new();
-            for split in &splits {
-                let split_name = split.name.clone();
-                let out_p = dir.join(&split_name).join("laya_outputs.jsonl");
-                let sum_p = dir.join(&split_name).join("laya_summary.json");
-                if !out_p.exists() || !sum_p.exists() {
-                    eprintln!(
-                        "error: --captures {}: missing {} or {} (third-party outputs are produced locally with scripts/capture_laya.py and are not published)",
-                        dir.display(),
-                        out_p.display(),
-                        sum_p.display()
-                    );
-                    std::process::exit(2);
-                }
-                let class_names = split.class_names.clone();
-                match (
-                    laya_backend::read_laya_outputs(&out_p),
-                    laya_backend::read_laya_summary(&sum_p),
-                ) {
-                    (Ok(cases), Ok(summary)) => {
-                        laya_pairs.push((split_name, cases, summary, class_names))
-                    }
-                    (Err(e), _) | (_, Err(e)) => {
-                        eprintln!("error: capture read failed for {}: {e}", split_name);
-                        std::process::exit(2);
-                    }
-                }
-            }
-            match laya_backend::write_laya_comparison(&dir, &report_rows, &laya_pairs) {
-                Ok(()) => println!(
-                    "captures: wrote captures_vs_autounit.{{md,json}} into {} across {} splits",
-                    dir.display(),
-                    laya_pairs.len()
-                ),
-                Err(e) => {
-                    eprintln!("error: captures comparison not written: {e}");
-                    std::process::exit(2);
-                }
-            }
-        }
     }
 
     // ---- guardfold-direct substrate (the actual guard under test) ----

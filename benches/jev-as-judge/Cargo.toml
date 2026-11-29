@@ -5,14 +5,14 @@ edition = "2021"
 license = "Apache-2.0"
 publish = false
 
-description = "JEV-as-a-Judge reproducibility bench (Li/Miao/Krishnan/Padman, arXiv:2609.26550). Lives at guardfold/benches/jev-as-judge/ as its own workspace inside the guardfold repo (the substrate under test). Runs two in-house deciders on the same four synthetic splits: modelfold::auto::AutoUnit (closed-form GBM) and guardfold::Guard directly. Locally captured third-party outputs are optional and read with --captures."
+description = "JEV-as-a-Judge reproducibility bench (Li/Miao/Krishnan/Padman, arXiv:2609.26550). Lives at guardfold/benches/jev-as-judge/ as its own workspace inside the guardfold repo (the substrate under test). Runs two in-house deciders on the same four synthetic splits: modelfold::auto::AutoUnit (closed-form GBM) and guardfold::Guard directly."
 
 # This bench is its own workspace (see the parent's `exclude`): it depends on the private `modelfold` substrate, and
 # the parent repository must build without it. `modelfold` depends on guardfold by git URL; the patch below maps that
 # reference onto this checkout so the graph holds one guardfold.
 #
 # Flat layout: `main.rs` is the binary entry; `run_eval.rs`, `cascade.rs`,
-# `laya_backend.rs`, `guardfold_backend.rs` are sibling modules
+# `guardfold_backend.rs` are sibling modules
 # pulled in via `#[path = ...]`. Source NOT under `src/` to keep the
 # deliverable shape pinned by the original task.
 
