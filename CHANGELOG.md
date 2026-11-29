@@ -31,8 +31,8 @@ under the [Apache-2.0](./LICENSE) license.
 ### Changed
 - **License** — relicensed from `FSL-1.1-ALv2` to `Apache-2.0` on 2026-11-11 (`LICENSE` replaced with the Apache License 2.0 text).
 - **License** — `MIT` → `FSL-1.1-ALv2` (Functional Source License,
-  Version 1.1, ALv2 Future License). The `LICENSE` file is the standard
-  Ptyktos text; the conversion date is 2030-01-01.
+  Version 1.1, ALv2 Future License). The `LICENSE` file was the standard
+  FSL text; the conversion date was 2030-01-01 (superseded: see the Apache-2.0 entry above).
 - **CI** — `modelfold/.github/workflows/jev-as-judge-bench.yml` moved
   to `guardfold/.github/workflows/jev-as-judge-bench.yml` (correct
   paths for the new home).
