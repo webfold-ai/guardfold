@@ -1,3 +1,5 @@
+> **Preview build. Not a claim.** Everything below was produced on **SYNTHETIC**, hand-written splits (a few dozen rows each), without confidence intervals, and has **no claim row with a receipt, a control and a same-data baseline**. It is a regression-harness record, not evidence of performance, and the comparisons with named third-party systems are not evaluations or endorsements of them. Research code, not published to crates.io, no stability, compatibility or support guarantee, results not peer reviewed.
+
 # jev-as-judge-bench (in `guardfold`)
 
 JEV-as-a-Judge paper reproduction (Li/Miao/Krishnan/Padman, arXiv:2609.26550)

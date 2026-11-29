@@ -1,5 +1,7 @@
 # Contributing to `guardfold`
 
+> Preview build: research code, no stability, compatibility or support guarantee. Record the source and licence of any code you did not write in `ATTRIBUTION.md`; do not add performance numbers without a claim row (receipt, control, same-data baseline).
+
 `guardfold` is the Webfold substrate for split-conformal admission
 guard + model-tier switchyard. The project is licensed under
 [Apache-2.0](./LICENSE) (the Webfold standard). Contributions
