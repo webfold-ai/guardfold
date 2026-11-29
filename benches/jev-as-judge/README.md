@@ -20,17 +20,6 @@ The capture scripts in `scripts/` run third-party models or hosted APIs on this 
 Their outputs (`splits/<name>/*_outputs.jsonl`, `*_summary.json`) are produced on the operator's machine, are
 git-ignored, and are deliberately not committed or published. The default run does not need them.
 
-To include a local capture in a run:
-
-```
-./target/release/jev-as-judge-bench --captures benches/jev-as-judge/splits
-# or: JEV_CAPTURES_DIR=benches/jev-as-judge/splits
-```
-
-The directory is expected to hold `<split>/laya_outputs.jsonl` and `<split>/laya_summary.json` for each split.
-If `--captures` is given and those files are missing, the bench exits with status 2 and a message naming the
-missing files. The resulting table is written into the captures directory (`captures_vs_autounit.{md,json}`),
-not into the repository.
 
 ## Run
 
@@ -51,12 +40,9 @@ stricter CI).
 `--baseline PATH` — pinned `report.json` to diff against. Exit code 4 on per-class F1 regression over the
 tolerance.
 
-`--captures DIR` — optional local third-party capture directory (see above).
 
 ## Capture procedure (one-shot, network optional, local only)
 
-- `scripts/capture_laya.py` — downloads a public Hugging Face checkpoint and saves
-  `splits/<name>/laya_outputs.jsonl`.
 - `scripts/capture_jev.py` — calls a hosted HTTP API when `TYPESAFE_API_KEY` is set and writes
   `splits/<name>/jev_outputs.jsonl`.
 - `scripts/capture_competitor.py` — OpenAI-compatible chat-completions wrapper (`COMPETITOR_BASE_URL` /
