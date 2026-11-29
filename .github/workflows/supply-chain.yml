@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   # Three coordinated gates — all must pass for the workflow to succeed.
-  # caretakers (webfold-ai/caretaker) consumes these three signals and the
+  # caretakers (caretaker) consumes these three signals and the
   # upstream evidence JSON for the supply-chain-control decision; a red
   # signal on any of them blocks release-pr from merging.
 
@@ -69,7 +69,7 @@ jobs:
           retention-days: 90
 
   # caretakers-specific bridge — the cross-repo compliance signal that
-  # webfold-ai/caretaker consumes. caretakers records the SBOM + the audit
+  # caretaker consumes. caretakers records the SBOM + the audit
   # + the deny result into the supply-chain evidence stream; the release
   # gate reads them at merge-time.
   evidence:

@@ -1,5 +1,5 @@
 # Dependabot configuration for the Webfold Rust projects. Runs alongside
-# the Webfold-wide `caretaker` (https://github.com/webfold-ai/caretaker) —
+# the Webfold-wide `caretaker` —
 # the latter is the canonical policy-driven maintenance control plane;
 # this dependabot is the fast-feedback layer that opens PRs on every
 # weekly cadence.
