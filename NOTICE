@@ -9,4 +9,4 @@ or support guarantee, results not peer reviewed.
 
 The admission guard re-implements a split-conformal design published by the RightNow-AI/auto
 project (Apache-2.0); provenance, third-party benchmark inputs and unverified items are
-listed in ATTRIBUTION.md.
+listed in ATTRIBUTION.md and CLEANROOM.md.

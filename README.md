@@ -68,7 +68,7 @@ See [`BENCHMARKS.md`](./BENCHMARKS.md).
 
 Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The guard is a re-implementation of a published
 split-conformal admission design; sources, priors and anything unverified are in
-[ATTRIBUTION.md](ATTRIBUTION.md). Security reports: [SECURITY.md](SECURITY.md). Contributing:
+[ATTRIBUTION.md](ATTRIBUTION.md) and [CLEANROOM.md](CLEANROOM.md). Security reports: [SECURITY.md](SECURITY.md). Contributing:
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 *Not legal advice. Lifted-code and licence findings need counsel review.*
