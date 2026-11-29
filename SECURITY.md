@@ -66,7 +66,7 @@ CI run. The library crate's own `default` feature is zero-deps
 and is not auditable. The `verdict-consult` opt-in feature pulls
 `wirefold` and `reqwest`; both are regularly patched by the
 workspace-wide `caretaker` (the Renovate/Dependabot
-equivalent, https://github.com/webfold-ai/caretaker).
+equivalent, caretaker).
 
 ## SBOM
 
