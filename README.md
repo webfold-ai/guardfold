@@ -55,20 +55,16 @@ needed to build or test the library.
 
 ## The bench and its numbers
 
-`benches/jev-as-judge/` reproduces the *shape* of a published judge-comparison setup on **SYNTHETIC**,
-hand-written splits (a few dozen rows each; no external dataset is redistributed), comparing the guard with
-a closed-form baseline and with captured outputs of third-party systems. It is a regression harness, not a
-claim: **no accuracy or comparison numbers are stated in this README.** The result files in that directory
-(`report.md`, `pareto.md`, `swot.md`, ...) are generated outputs on synthetic data, have no confidence
-intervals, and no claim row with a receipt, a control and a same-data baseline backs them. The comparisons
-against named third-party systems are not endorsements, evaluations or fair benchmarks of those systems.
-See [`BENCHMARKS.md`](./BENCHMARKS.md).
+`benches/jev-as-judge/` reproduces the *shape* of a published accept/escalate judge setup on **SYNTHETIC**,
+hand-written splits (a few dozen rows each; no external dataset is redistributed), for the in-house backends.
+It is a regression harness: no accuracy numbers are stated in this README. The result files in that directory
+(`report.md`, `pareto.md`, ...) are generated outputs on synthetic data, without confidence intervals.
+Third-party model outputs are produced locally with the scripts in `benches/jev-as-judge/scripts/` and are not
+published. See [`BENCHMARKS.md`](./BENCHMARKS.md).
 
 ## Licence and attribution
 
-Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The guard is a re-implementation of a published
-split-conformal admission design; sources, priors and anything unverified are in
-[ATTRIBUTION.md](ATTRIBUTION.md) and [CLEANROOM.md](CLEANROOM.md). Security reports: [SECURITY.md](SECURITY.md). Contributing:
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
-*Not legal advice. Lifted-code and licence findings need counsel review.*
+Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The guard is implemented in this repository from the
+published split-conformal admission design (RightNow-AI/auto, Apache-2.0); sources and lineage are in
+[ATTRIBUTION.md](ATTRIBUTION.md). Security reports: [SECURITY.md](SECURITY.md).
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

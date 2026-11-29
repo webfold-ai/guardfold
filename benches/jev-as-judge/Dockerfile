@@ -36,7 +36,7 @@ ENTRYPOINT ["/usr/local/bin/jev-as-judge-bench"]
 CMD ["--help"]
 
 LABEL org.opencontainers.image.title="jev-as-judge-bench" \
-      org.opencontainers.image.description="Comparability harness for guardfold::Guard against TypeSafe/Jev, Laya, and modelfold::auto::AutoUnit" \
+      org.opencontainers.image.description="Regression harness for guardfold::Guard and modelfold::auto::AutoUnit on synthetic splits" \
       org.opencontainers.image.source="https://github.com/webfold-ai/guardfold" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.vendor="Webfold"

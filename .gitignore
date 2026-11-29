@@ -1,3 +1,9 @@
 
 # local agent-harness state: machine-specific paths and operator instructions, never committed
 .harness/
+
+# third-party model outputs are produced locally (benches/jev-as-judge/scripts/capture_*.py) and are not published
+benches/jev-as-judge/splits/*/*_outputs.jsonl
+benches/jev-as-judge/splits/*/*_summary.json
+benches/jev-as-judge/*_summary.json
+captures_vs_autounit.*

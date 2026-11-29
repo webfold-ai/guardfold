@@ -24,11 +24,10 @@ use guardfold::guard::{fnv1a32, Guard, Sketch};
 use wirefold::codec::syntax::{Atom, SyntaxTerm};
 use wirefold::codec::{parse_surface, Surface};
 
-use crate::laya_backend::LayaCase;
 use crate::run_eval::{ht_null, ht_num, ht_obj, ht_str, jf, jstr, per_class_metrics, SplitResult};
 
 /// One witness row ingested as the stand-alone guard's reference set.
-#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
+#[allow(dead_code)] // kept for the JSON record shape; not read by the default run
 fn witness_sketches(witnesses: &[(String, usize)]) -> Vec<Sketch> {
     witnesses.iter().map(|(t, _)| Sketch::of(t)).collect()
 }
@@ -263,8 +262,7 @@ fn jaccard_to(test_sketch: &Sketch, witness_text: &str) -> f64 {
     }
 }
 
-/// Read laya_outputs.jsonl — same wirefold-only parse, but the
-/// schema here is the one the laya capture already wrote. Used by the
+/// Read a split's `test.jsonl` — wirefold-only parse. Used by the
 /// guardfold backend to know which test rows to score on its own
 /// substrate.
 pub fn read_test_rows(path: &Path) -> Result<Vec<(String, usize)>, String> {
@@ -286,11 +284,4 @@ pub fn read_test_rows(path: &Path) -> Result<Vec<(String, usize)>, String> {
         out.push((text, gold));
     }
     Ok(out)
-}
-
-/// Read LayaCase from a laya_outputs.jsonl line (for compatibility
-/// with the existing laya_backend's read function re-export).
-#[allow(dead_code)] // kept for the optional Laya-capture path and the JSON record shape; not read by the default run
-pub fn read_laya_cases(path: &Path) -> Result<Vec<LayaCase>, String> {
-    crate::laya_backend::read_laya_outputs(path)
 }

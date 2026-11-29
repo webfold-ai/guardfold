@@ -12,7 +12,7 @@ A separate aggregate `laya_summary.json` records per-split accuracy
 and mean confidence (same shape as the AutoUnit bench so the two can be
 diffed in modelfold's drift detector).
 
-Run from `modelfold/evals/jev-as-judge/`:
+Run from `benches/jev-as-judge/`:
     python scripts/capture_laya.py
 
 Network: this script pulls Laya's english checkpoint from HuggingFace
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import laya  # noqa: F401  -- triggers HF cache check on first import
 
-ROOT = Path(__file__).resolve().parent.parent  # modelfold/evals/jev-as-judge/
+ROOT = Path(__file__).resolve().parent.parent  # benches/jev-as-judge/
 
 CHOICE_QUESTIONS = {
     # The instructions + choice set per split name. We pick the

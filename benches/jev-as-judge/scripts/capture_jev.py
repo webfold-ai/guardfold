@@ -30,7 +30,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # modelfold/evals/jev-as-judge/
+ROOT = Path(__file__).resolve().parent.parent  # benches/jev-as-judge/
 
 # Same question schemas across both Laya and Jev: the JEV paper
 # uses the same instructions; we keep the bench inputs consistent.

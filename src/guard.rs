@@ -7,7 +7,7 @@
 //! **distribution-free, exchangeability-conditional coverage test**, not a learned classifier.
 //! That distinction is load-bearing — a gradient-boosted model's output is a probability, not a
 //! nonconformity score, so [`Guard::calibrate`] wraps the DISTANCE itself (Jaccard over a
-//! trigram-hash sketch, matching Auto's v0/v1 guard exactly) rather than any model's confidence,
+//! hashed word-shingle sketch, see [`Sketch`]) rather than any model's confidence,
 //! keeping the coverage guarantee intact regardless of what decides the fast path underneath.
 //!
 //! ## The exact calibration rule (Auto ADR-0014, split-conformal prediction)

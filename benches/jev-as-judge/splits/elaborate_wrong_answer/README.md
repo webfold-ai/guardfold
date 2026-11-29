@@ -15,7 +15,7 @@ informative single row for the comparison.
 
 ## Why this split is recreated, not downloaded
 
-The paper's own prompt fixture is behind a TypeSafe.ai eval harness and is
+The paper's own prompt fixture is not published with it and is
 not in this repo's offline cache. We RECREATE the smallest representative
 shape — 8 training witnesses per class, 4 test items per class — built on
 the same design principles the paper describes: each witness is a fluent

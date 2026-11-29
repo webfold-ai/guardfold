@@ -9,15 +9,13 @@ Cargo.lock
 .vscode/
 .idea/
 
-# Captured per-test data — regenerated on demand
+# Captured per-test data — produced locally, never committed
 cases.ndjson
 alpha_sweep.json
 pareto.json
 pareto.md
 drift.md
-laya_vs_autounit.md
 guardfold_direct.md
-swot.md
 splits/*/laya_outputs.jsonl
 splits/*/laya_summary.json
 splits/*/jev_outputs.jsonl

@@ -81,7 +81,7 @@ CycloneDX or SPDX SBOM can be generated on request by
   out of `guardfold`'s own security boundary — it calls
   whatever endpoint the operator configures. Treat the consult
   endpoint as untrusted input and rate-limit.
-- The bench's captured Laya / Jev outputs are operator-supplied.
+- Locally captured third-party outputs read with `--captures` are operator-supplied.
   Do not feed untrusted captures into the bench without diffing
   against the committed baseline.
 
