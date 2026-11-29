@@ -1,5 +1,5 @@
 //! `jev-as-judge-bench` — reproduce the JEV-as-a-Judge benchmark against
-//! `modelfold::auto::AutoUnit`.
+//! `verdict::auto::AutoUnit`.
 //!
 //! The JEV paper (Li/Miao/Krishnan/Padman, arXiv:2609.26550, "JEV-as-a-Judge:
 //! Accept When Confident, Escalate When Unsure", Sept 22 2026) reports that
@@ -7,10 +7,10 @@
 //! SOTA LLM judge at 0.36% of cost; the cascade "accept confident, escalate
 //! uncertain" retains 99% of the SOTA accuracy at lower cost.
 //!
-//! The substrate is the same in closed form here: [`modelfold::auto::AutoUnit`]
-//! has [`modelfold::auto::Decision::FastPath`] (the Choice-shaped argmax read),
-//! [`modelfold::auto::Decision::Score`] (the Score primitive with full
-//! distribution + confidence), [`modelfold::auto::Decision::Noul`] (the binary
+//! The substrate is the same in closed form here: [`verdict::auto::AutoUnit`]
+//! has [`verdict::auto::Decision::FastPath`] (the Choice-shaped argmax read),
+//! [`verdict::auto::Decision::Score`] (the Score primitive with full
+//! distribution + confidence), [`verdict::auto::Decision::Noul`] (the binary
 //! yes probability), and a calibrated split-conformal guard that gates
 //! admission. The cascade becomes "accept confident (above the calibrated
 //! threshold), escalate (deopt) the rest".

@@ -1,4 +1,4 @@
-//! `swot` — the SWOT analysis of THIS bench (`modelfold::auto::AutoUnit` on
+//! `swot` — the SWOT analysis of THIS bench (`verdict::auto::AutoUnit` on
 //! the JEV-paper split shapes) against `HarnessRouter/SystemOneHarness`,
 //! rendered to `swot.md`.
 //!
@@ -140,7 +140,7 @@ pub fn swot_matrix() -> SwotMatrix {
     SwotMatrix {
         version: 1,
         upstream: UPSTREAM,
-        substrate: "modelfold::auto::AutoUnit (Rust, single-process, closed-form)".into(),
+        substrate: "verdict::auto::AutoUnit (Rust, single-process, closed-form)".into(),
         rows: vec![
             // -------- Strengths ---------
             SwotRow {
@@ -436,9 +436,9 @@ pub fn swot_matrix() -> SwotMatrix {
             },
             SwotRow {
                 quadrant: Quadrant::Threat,
-                name: "No guard CI: a regression in `modelfold::auto` would silently change numbers".into(),
+                name: "No guard CI: a regression in `verdict::auto` would silently change numbers".into(),
                 detail:
-                    "This bench's outputs change if `modelfold::auto::AutoUnit::distill`, \
+                    "This bench's outputs change if `verdict::auto::AutoUnit::distill`, \
                      `Guard::calibrate`, or `confidence_from` change. There is no CI hook that \
                      pins today's numbers as the floor — a modelfold refactor could pass CI and \
                      break the bench without any signal."

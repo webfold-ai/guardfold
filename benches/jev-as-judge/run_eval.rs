@@ -33,7 +33,7 @@ use std::time::Instant;
 use wirefold::codec::syntax::Atom;
 use wirefold::codec::{parse_surface, Surface, SyntaxTerm};
 
-use modelfold::auto::{AutoUnit, Decision, DistillConfig, Witness};
+use verdict::auto::{AutoUnit, Decision, DistillConfig, Witness};
 
 /// Build a wirefold `SyntaxTerm` for an object from a list of
 /// `(key, value)` pairs. Pairs are kept in the order supplied — the
@@ -850,7 +850,7 @@ pub fn write_report_markdown(bench_root: &Path, rows: &[SplitResult]) -> Result<
     let path = bench_root.join("report.md");
     let mut f = fs::File::create(&path).map_err(|e| format!("writing {path:?}: {e}"))?;
 
-    let header = r#"# JEV-as-a-Judge — reproduction against `modelfold::auto::AutoUnit`
+    let header = r#"# JEV-as-a-Judge — reproduction against `verdict::auto::AutoUnit`
 
 > Reproduction of Li/Miao/Krishnan/Padman, "JEV-as-a-Judge: Accept When
 > Confident, Escalate When Unsure", arXiv:2609.26550 (Sept 22 2026).
@@ -859,10 +859,10 @@ pub fn write_report_markdown(bench_root: &Path, rows: &[SplitResult]) -> Result<
 > 0.36% of cost; the cascade "accept confident, escalate uncertain" retains
 > 99% of SOTA accuracy at lower cost.
 >
-> **Reproduced here on `modelfold::auto::AutoUnit`:**
+> **Reproduced here on `verdict::auto::AutoUnit`:**
 > [`Decision::FastPath`] is the Choice-shaped argmax read; [`Decision::Score`]
 > carries the full simplex + confidence (`1 − normalized Shannon entropy`,
-> `modelfold::auto::Decision::Score::confidence`); the admission guard is
+> `verdict::auto::Decision::Score::confidence`); the admission guard is
 > the same split-conformal threshold `Guard::calibrate` produces. The
 > cascade becomes "accept confident (above the calibrated threshold),
 > escalate the rest" — disclosed below as a refusal, not an escalation to a
@@ -1265,7 +1265,7 @@ pub fn write_report_json(bench_root: &Path, rows: &[SplitResult]) -> Result<(), 
     }
     let out_pairs: Vec<(String, SyntaxTerm)> = vec![
         ("version".into(), ht_num(2)),
-        ("substrate".into(), ht_str("modelfold::auto::AutoUnit")),
+        ("substrate".into(), ht_str("verdict::auto::AutoUnit")),
         (
             "fixed_seed_note".into(),
             ht_str("AutoUnit is deterministic; no rng is drawn per-case at inference."),

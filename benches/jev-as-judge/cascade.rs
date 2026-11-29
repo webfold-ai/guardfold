@@ -1,6 +1,6 @@
 //! `cascade` — the frozen cascade: accept confident, escalate (deopt) the rest.
 //!
-//! This is the JEV paper's framing restood for `modelfold::auto`:
+//! This is the JEV paper's framing restood for `verdict::auto`:
 //!
 //! - The paper escalates low-confidence Jev calls to a higher-quality judge
 //!   (another LLM call, paid). We do not have that judge, so cascade here is
@@ -8,13 +8,13 @@
 //!   `report.md`.
 //! - "Confident" is read off the SAME distribution `AutoUnit::decide_score`
 //!   publishes (1 − normalized Shannon entropy, see
-//!   `modelfold::auto::Decision::Score::confidence`).
+//!   `verdict::auto::Decision::Score::confidence`).
 //! - The threshold the cascade compares against is the calibrated split-
 //!   conformal threshold `AutoUnit::guard().threshold()` — the same scalar
 //!   that gates admission, applied now to confidence instead of distance.
 //!   The "substrate is the same in spirit" claim in the task lives here.
 
-use modelfold::auto::{AutoUnit, Decision};
+use verdict::auto::{AutoUnit, Decision};
 
 /// One row in the cascade report: whatever the unit's admission decision
 /// was, the confidence we measured, and what the cascade did with it. The

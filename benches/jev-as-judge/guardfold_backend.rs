@@ -1,10 +1,10 @@
 //! `guardfold_backend` — the "guardfold-direct" substrate.
 //!
-//! Today the bench stands on `modelfold::auto::AutoUnit`, which wraps
+//! Today the bench stands on `verdict::auto::AutoUnit`, which wraps
 //! guardfold's `Guard` under the hood but couples it to a multiclass GBM
 //! for class prediction. The user's correction ("our thing is actually
 //! the guardfold repo") wants a second substrate that uses
-//! `guardfold::Guard` directly, without the AutoUnit / modelfold::auto
+//! `guardfold::Guard` directly, without the AutoUnit / verdict::auto
 //! stack: take the calibrated Jaccard-threshold guard as the only
 //! decision rule, score each test row as admitted/deopt, and on the
 //! admitted subset check if the admitted-truth class matches the gold
