@@ -3,10 +3,9 @@
 `guardfold` is the split-conformal admission guard + model-tier
 switchyard. The library crate (`src/`) is **zero-deps** by design:
 the only way `guard::Guard` and `switchyard::Switchyard` can be
-unsafe is if you call them with adversarial inputs. The bench
-(`benches/jev-as-judge/`) pulls in `wirefold` and `modelfold`;
-those crates have their own security policies — this document
-covers `guardfold` itself.
+unsafe is if you call them with adversarial inputs. The optional
+consult features pull in `wirefold` and `reqwest`; those crates have
+their own security policies — this document covers `guardfold` itself.
 
 ## Threat model
 
@@ -60,9 +59,7 @@ autofold, verdict) on the security advisor list.
 
 ## Dependency audit
 
-The bench member (`benches/jev-as-judge/Cargo.toml`) is audited via
-`cargo-deny` (config at the bench root, see `deny.toml`) on every
-CI run. The library crate's own `default` feature is zero-deps
+The library crate's own `default` feature is zero-deps
 and is not auditable. The `verdict-consult` opt-in feature pulls
 `wirefold` and `reqwest`; both are regularly patched by the
 workspace-wide `caretaker` (the Renovate/Dependabot

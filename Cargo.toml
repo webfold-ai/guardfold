@@ -1,9 +1,6 @@
 [workspace]
 resolver = "2"
 members = ["."]
-# The bench needs the private `modelfold` substrate, so it is its own workspace: a plain `cargo build` of this
-# repository must not need access to it. Build it with `cd benches/jev-as-judge && cargo build --release`.
-exclude = ["benches/jev-as-judge"]
 
 [workspace.package]
 version = "0.1.0"
@@ -26,9 +23,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-# benches/jev-as-judge is a separate workspace; without this cargo also compiles its main.rs as a bench
-# of THIS crate and `cargo check --all-targets` fails.
-autobenches = false
 description = "Split-conformal admission guard + model-tier switchyard. Zero dependencies by default."
 
 [dependencies]
