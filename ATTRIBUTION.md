@@ -27,9 +27,10 @@ longer than 25 characters in common, all generic Rust idioms (for example `if se
 - Chen et al., "FrugalGPT", arXiv:2305.05176, and Ong et al., "RouteLLM", arXiv:2406.18665 — the general idea of
   cost-aware model routing behind the switchyard (ideas only; no code).
 - Li, Miao, Krishnan & Padman, "JEV-as-a-Judge: Accept When Confident, Escalate When Unsure", arXiv:2609.26550 —
-  the setup the bench in `benches/jev-as-judge/` reproduces on synthetic data. No data from the paper is
-  redistributed; the four splits are written for this repository, modelled on the shape of public sets (for
-  example HHH alignment: Askell et al. 2021, arXiv:2112.00861), and no third-party rows are copied.
+  the setup the bench in `decision-evals/jev-as-judge` of `webfold-ai/agent-evals` reproduces on synthetic data.
+  No data from the paper is redistributed there; the four splits are written for that repository, modelled on
+  the shape of public sets (for example HHH alignment: Askell et al. 2021, arXiv:2112.00861), and no third-party
+  rows are copied.
 
 ## In-house modules (same owner, moved between in-house repositories)
 

@@ -1,17 +1,13 @@
 # Third-party dependency licences
 
-Both tables were produced on the build box from the committed lockfiles with Cargo's own metadata, and checked
-against the lockfile package counts:
+The table was produced on the build box from the committed lockfile with Cargo's own metadata, and checked
+against the lockfile package count:
 
 - Library crate (root `Cargo.lock`, 159 locked packages = `guardfold` itself + 158 below, all optional features enabled; the default build has no third-party dependencies):
   `cargo metadata --locked --all-features --format-version 1`
-- Bench workspace (`benches/jev-as-judge/Cargo.lock`, 30 locked packages = `guardfold` + `jev-as-judge-bench` + 28 below):
-  `cargo metadata --locked --all-features --format-version 1 --manifest-path benches/jev-as-judge/Cargo.toml`
 
 The licence column is each crate's `license` field (SPDX). No copyleft-only licences appear: `r-efi` offers
-`LGPL-2.1-or-later` only as one alternative inside `MIT OR Apache-2.0 OR LGPL-2.1-or-later`. The one crate with no
-`license` field in its manifest, `transcode` (bench workspace), is `webfold-ai/transcode`, whose repository
-carries an Apache-2.0 `LICENSE`.
+`LGPL-2.1-or-later` only as one alternative inside `MIT OR Apache-2.0 OR LGPL-2.1-or-later`.
 
 ## Design lineage (not a dependency)
 
@@ -182,35 +178,3 @@ ADR-0007 to ADR-0014 and paper (arXiv:2607.04542). Its licence and attribution a
 | zerovec-derive | 0.11.7 | Unicode-3.0 | crates.io |
 | zmij | 1.0.23 | MIT | crates.io |
 
-## Bench workspace (`benches/jev-as-judge/`)
-
-| crate | version | licence | source |
-|---|---|---|---|
-| apeiron | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/apeiron |
-| apeiron | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/apeiron |
-| cast-cli-macro | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/modelfold |
-| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | crates.io |
-| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | crates.io |
-| crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | crates.io |
-| either | 1.19.0 | MIT OR Apache-2.0 | crates.io |
-| itoa | 1.0.19 | MIT OR Apache-2.0 | crates.io |
-| libc | 0.2.191 | MIT OR Apache-2.0 | crates.io |
-| memchr | 2.8.3 | Unlicense OR MIT | crates.io |
-| modelfold | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/modelfold |
-| proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | crates.io |
-| quote | 1.0.47 | MIT OR Apache-2.0 | crates.io |
-| rayon | 1.12.0 | MIT OR Apache-2.0 | crates.io |
-| rayon-core | 1.13.0 | MIT OR Apache-2.0 | crates.io |
-| serde | 1.0.229 | MIT OR Apache-2.0 | crates.io |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | crates.io |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | crates.io |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | crates.io |
-| syn | 2.0.119 | MIT OR Apache-2.0 | crates.io |
-| syn | 3.0.10 | MIT OR Apache-2.0 | crates.io |
-| tokenizer | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/tokenizer |
-| transcode | 0.2.0 | none in manifest (repository LICENSE: Apache-2.0) | git https://github.com/webfold-ai/transcode |
-| unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | crates.io |
-| wirefold | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/wirefold |
-| wirefold | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/wirefold |
-| wirefold_derive | 0.1.0 | Apache-2.0 | git https://github.com/webfold-ai/wirefold |
-| zmij | 1.0.23 | MIT | crates.io |

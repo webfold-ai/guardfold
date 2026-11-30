@@ -23,9 +23,7 @@ cargo build --release
 cargo test --release
 ```
 
-The library crate (`src/`) is zero-deps. The bench member
-(`benches/jev-as-judge/`) pulls in `wirefold` + `modelfold` for
-the comparability harness; do not add non-test deps to the
+The library crate (`src/`) is zero-deps. Do not add non-test deps to the
 library crate without a `[features]` gate.
 
 ## Semver
@@ -34,8 +32,7 @@ library crate without a `[features]` gate.
 
 - **Major** bump for any `Guard` API breakage (constructor signature,
   `Guard::admit` return type, `GuardError` variants, or `Sketch::of`
-  hashing). The `benches/jev-as-judge/` reader-facing schema is also
-  semver-tracked.
+  hashing).
 - **Minor** for any new public surface (struct, function, module).
 - **Patch** for documentation, internal refactors, and CI changes.
 
@@ -47,7 +44,6 @@ tiers is a major.
 Conventional Commits, scoped to the affected crate:
 
 - `guard:` — for changes to the library crate.
-- `bench:` — for changes to `benches/jev-as-judge/`.
 - `ci:` / `docs:` / `meta:` — for tooling, docs, and ops.
 
 Examples:
@@ -86,5 +82,4 @@ same [Apache-2.0](./LICENSE) terms as the rest of the project.
 ## Codeowners
 
 `.github/CODEOWNERS` lists the maintainers per directory. New
-files in `src/` require a `guard:` maintainer; new files in
-`benches/jev-as-judge/scripts/` require a `bench:` maintainer.
+files in `src/` require a `guard:` maintainer.

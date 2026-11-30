@@ -15,7 +15,6 @@ larger crate so that consumers could use the guard and the switchyard without pu
 | `guardfold` (lib) | `guard::Guard`, `guard::Sketch`, `switchyard::Switchyard` | The split-conformal admission guard and the LRU-cached model-tier router built on it |
 | `guardfold::verdict_consult` (feature `verdict-consult`) | `verdict_consult` | An optional, fail-open HTTP consult with a self-hosted decision service. It can raise a tier floor; it never lowers one |
 | `guardfold::pii_consult` (feature `pii-consult`) | `pii_consult` | The same shape, against a self-hosted PII-redaction service |
-| `jev-as-judge-bench` (in `benches/`) | `benches/jev-as-judge/` | A **SYNTHETIC** comparability harness (its own workspace; see below) |
 
 The library is **zero-dependency in `default`**: `wirefold` and `reqwest` are pulled in only by the two
 optional consult features.
@@ -49,18 +48,10 @@ cargo build --release
 cargo test --release
 ```
 
-The library depends only on the optional git dependency `webfold-ai/wirefold` (feature-gated). The bench in
-`benches/jev-as-judge/` is a separate workspace and additionally depends on `webfold-ai/modelfold`; it is not
-needed to build or test the library.
+The library depends only on the optional git dependency `webfold-ai/wirefold` (feature-gated).
 
-## The bench and its numbers
-
-`benches/jev-as-judge/` reproduces the *shape* of a published accept/escalate judge setup on **SYNTHETIC**,
-hand-written splits (a few dozen rows each; no external dataset is redistributed), for the in-house backends.
-It is a regression harness: no accuracy numbers are stated in this README. The result files in that directory
-(`report.md`, `pareto.md`, ...) are generated outputs on synthetic data, without confidence intervals.
-Third-party model outputs are produced locally with the scripts in `benches/jev-as-judge/scripts/` and are not
-published. See [`BENCHMARKS.md`](./BENCHMARKS.md).
+The JEV-as-a-Judge comparability bench that used to live here is `decision-evals/jev-as-judge` in
+`webfold-ai/agent-evals`, where it runs against `autofold`.
 
 ## Licence and attribution
 
