@@ -9,7 +9,7 @@ license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "c4e9b7d066b2a4e285baa1b7dc9b1ed7db1ebba7", default-features = false, features = ["codec", "syntax"] }
+wirefold = { git = "https://github.com/webfold-ai/wirefold", rev = "fdbad94b2ae9fbd9a03e5ade29fbc83529f7609f", default-features = false, features = ["codec", "syntax"] }
 
 # ---------------------------------------------------------------------------
 # The library crate — split-conformal admission guard + model-tier switchyard.
