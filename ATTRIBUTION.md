@@ -62,6 +62,6 @@ not OSI-approved exists in the history.
 
 ## Owner confirmations
 
-- The copyright holder is `<<COPYRIGHT HOLDER - owner to confirm>>` and the year is 2026 (used in `LICENSE` and `NOTICE`).
+- The copyright holder is `TWN Group Pty Ltd` and the year is 2026 (used in `LICENSE` and `NOTICE`).
 - Every contributor to the MIT and FSL-1.1-ALv2 versions agreed to the move to Apache-2.0.
 - `pii_consult` (from `sentryfold`) and `verdict_consult` (from `ai-gateway`) are in-house code of the same owner and are covered by that same Apache-2.0 relicensing.
