@@ -92,3 +92,11 @@ The manifest is private ClusterIP, no Ingress, no service account token, read-on
 Exact public Guardfold owner 8cda03e3b3a7f2b693ae1b075b398629eda6c3e2. Default-feature native library 31/31 direct rustc tests (optional HTTP consult features not enabled); native API 3/3; locked release WASM build, actual standalone Workerd HTTP 21/21 (authenticated real user inputs, changed witness set/decision, strict bounds, unknown/duplicate input, insufficient/non-discriminating calibration, weak token fail closed, no execution/authorization/reuse of state). Actual Workerd compatibility 2026-12-17. No external service, customer data, benchmarks, remote Cloudflare activation, Docker build or Kubernetes cluster execution; container/manifests are source-only examples. 
 
 Self-hosting follows the practical independent clone, private configuration, build, test and explicit deployment model of [BugDrop's guide](https://bugdrop.dev/docs/self-hosting), not its credentials, upstream infrastructure, or app authority.
+
+Shared admission follow-up: exact Servelet operator token pin
+`319e58066fa8205ced4f3d61f361b91c8a6e7ec9`. Existing independent operator
+contract is unchanged. Worker bounds the string ABI before WASM admission
+and never logs or retains credentials. Locked native adapter remains 3/3;
+fresh locked WASM built and actual local Workerd passes 23/23, including
+overlong and combined credential refusal. New WASM SHA-256
+`cc72009eb3231d47ff8cf1abb23e8b2ff1e64cc9e263a67fe36f7fdb5d6613f3`.

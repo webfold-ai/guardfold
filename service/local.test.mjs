@@ -34,6 +34,8 @@ try{
  const input={witnesses:w,candidate:"read sales report"};
  await status(post("/v1/advisory",input,null),401);
  await status(post("/v1/advisory",input,"incorrect"),401);
+ await status(post("/v1/advisory",input,"a".repeat(1024)),401);
+ await status(post("/v1/advisory",input,token+", Bearer "+token),401);
  const a=await(await status(post("/v1/advisory",input),200)).json();
  assert.equal(a.decision,"lexical_candidate");assert.equal(a.witness_count,10);assert.equal(a.threshold,0);
  assert.equal(a.authorized,false);assert.equal(a.executed,false);assert.equal(a.coverage_claim,false);assert.equal(a.retained,false);
