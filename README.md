@@ -59,3 +59,7 @@ Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The guard is implemente
 published split-conformal admission design (RightNow-AI/auto, Apache-2.0); sources and lineage are in
 [ATTRIBUTION.md](ATTRIBUTION.md). Security reports: [SECURITY.md](SECURITY.md).
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Run the lexical advisory API
+
+The independent [self-host API](service/README.md) accepts your own bounded witnesses and candidate via real Rust Guardfold on Workerd. Operator bearer only; not hosted Webfold identity or a policy/authorization service. Local, own-account Workers, Docker and Kubernetes setup are documented separately.
